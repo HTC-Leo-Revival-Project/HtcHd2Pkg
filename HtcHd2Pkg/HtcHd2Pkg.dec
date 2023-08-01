@@ -36,3 +36,9 @@
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferPixelBpp|16|UINT32|0x0000a403
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferVisibleWidth|480|UINT32|0x0000a404
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferVisibleHeight|800|UINT32|0x0000a405
+
+  gHtcHd2TokenSpaceGuid.PcdMsmGptBase|0xAC100000|UINT32|0x0000a406
+  gHtcHd2TokenSpaceGuid.PcdMsmGptMatchValOffset|0x0000|UINT32|0x0000a407
+  gHtcHd2TokenSpaceGuid.PcdMsmGptCountValOffset|0x0004|UINT32|0x0000a408
+  gHtcHd2TokenSpaceGuid.PcdMsmGptEnableOffset|0x0008|UINT32|0x0000a40a
+  gHtcHd2TokenSpaceGuid.PcdMsmGptClearOffset|0x000C|UINT32|0x0000a40b

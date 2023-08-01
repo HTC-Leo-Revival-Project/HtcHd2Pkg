@@ -58,7 +58,7 @@
 
   ResetSystemLib|ArmPkg/Library/ArmSmcPsciResetSystemLib/ArmSmcPsciResetSystemLib.inf
 
-  TimerLib|HtcHd2Pkg/Library/TimerLib/TimerLib.inf
+  TimerLib|HtcHd2Pkg/Library/GPTTimerLib/GPTTimerLib.inf
 
   UefiDevicePathLib|MdePkg/Library/UefiDevicePathLib/UefiDevicePathLib.inf
   #
