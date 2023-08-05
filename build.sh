@@ -8,16 +8,21 @@ export WORKSPACE=$PWD/workspace
 GCC5_ARM_PREFIX=arm-linux-gnueabihf- build -s -n 0 -a ARM -t GCC5 -p HtcHd2Pkg/HtcHd2Pkg.dsc
 #GCC5_ARM_PREFIX=arm-none-eabi- build -s -n 0 -a ARM -t GCC5 -p HtcHd2Pkg/HtcHd2Pkg.dsc
 
-#chmod +x build_boot_shim.sh
-#./build_boot_shim.sh
+chmod +x build_boot_shim.sh
+./build_boot_shim.sh
 
-cat BootShim/BootShim.bin workspace/Build/HtcHd2Pkg/DEBUG_GCC5/FV/QSD8250_UEFI.fd >>ImageResources/bootpayload.bin
+cat BootShim/BootShim.bin workspace/Build/HTCHd2Pkg/DEBUG_GCC5/FV/QSD8250_UEFI.fd >>ImageResources/Tools/lk.bin
 
-#mkbootimg --kernel ImageResources/bootpayload.bin --base 0x11800000 --kernel_offset 0x00008000 -o ImageResources/uefi.img
+mkbootimg --kernel ImageResources/Tools/lk.bin --base 0x11800000 --kernel_offset 0x00008000 -o ImageResources/uefi.img
 
-#cp ImageResources/bootpayload.bin ImageResources/Tools/lk.bin
+# NBH creation
+
+#if [ ! -f ImageResources/Tools/nbgen ]; then
+#	gcc -std=c99 ImageResources/Tools/nbgen.c -o ImageResources/Tools/nbgen
+#fi
 
 #cd ImageResources/Tools
 #./nbgen os.nb
 #./yang -F LEOIMG.nbh -f os.nb -t 0x400 -s 64 -d PB8110000 -c 11111111 -v EDK2 -l WWE
 #cd ../../
+
