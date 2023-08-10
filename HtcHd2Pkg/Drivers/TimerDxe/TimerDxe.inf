@@ -1,0 +1,53 @@
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = TimerDxe
+  FILE_GUID                      = 6ddbf08b-cfc9-43cc-9e81-0784ba312ca0
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+  ENTRY_POINT                    = TimerInitialize
+  
+[BuildOptions.ARM]
+  GCC:*_*_*_CC_FLAGS = -Wno-unused-function -Wno-unused-variable -Wno-shift-count-overflow -Wno-implicit-function-declaration -Wno-return-type
+
+[Sources.common]
+  Timer.c
+
+[Packages]
+  ArmPkg/ArmPkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  MdePkg/MdePkg.dec
+  HtcHd2Pkg/HtcHd2Pkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  IoLib
+  UefiLib
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+  UefiRuntimeServicesTableLib
+
+[Guids]
+
+[Protocols]
+  gEfiTimerArchProtocolGuid
+  gHardwareInterruptProtocolGuid
+
+[Pcd.common]
+  gEmbeddedTokenSpaceGuid.PcdTimerPeriod
+  gEmbeddedTokenSpaceGuid.PcdEmbeddedPerformanceCounterPeriodInNanoseconds
+
+[Depex]
+  gHardwareInterruptProtocolGuid
+
+[FixedPcd]
+  gHtcHd2TokenSpaceGuid.PcdMsmGptVector
+  gHtcHd2TokenSpaceGuid.PcdMsmGptBase
+  gHtcHd2TokenSpaceGuid.PcdMsmDgtMatchValOffset
+  gHtcHd2TokenSpaceGuid.PcdMsmDgtEnableOffset
+  gHtcHd2TokenSpaceGuid.PcdMsmDgtClearOffset
+  gHtcHd2TokenSpaceGuid.PcdMsmGptVector
+  gHtcHd2TokenSpaceGuid.PcdMsmDgtTimerFreq

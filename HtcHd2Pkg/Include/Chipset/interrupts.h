@@ -23,9 +23,7 @@
 #ifndef __PLATFORM_INTERRUPTS_H
 #define __PLATFORM_INTERRUPTS_H
 
-#include "iomap.h"
-
-#define VIC_REG(off) (MSM_VIC_BASE + (off))
+#define VIC_REG(off) (0xAC000000 + (off))
 
 #define VIC_INT_SELECT0     VIC_REG(0x0000)  /* 1: FIQ, 0: IRQ */
 #define VIC_INT_SELECT1     VIC_REG(0x0004)  /* 1: FIQ, 0: IRQ */

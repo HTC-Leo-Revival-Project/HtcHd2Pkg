@@ -21,7 +21,7 @@
 ################################################################################
 [Includes.common]
   Include                        # Root include for the package
-  
+
 [Guids.common]
   gHtcHd2TokenSpaceGuid        = { 0x99a14446, 0xaad7, 0xe460, {0xb4, 0xe5, 0x1f, 0x79, 0xaa, 0xa4, 0x93, 0xfd } }
 
@@ -46,6 +46,12 @@
   gHtcHd2TokenSpaceGuid.PcdMsmGptCountValOffset|0x0004|UINT32|0x0000a408
   gHtcHd2TokenSpaceGuid.PcdMsmGptEnableOffset|0x0008|UINT32|0x0000a40a
   gHtcHd2TokenSpaceGuid.PcdMsmGptClearOffset|0x000C|UINT32|0x0000a40b
+
+  gHtcHd2TokenSpaceGuid.PcdMsmDgtMatchValOffset|0x0010|UINT32|0x0000a40c
+  gHtcHd2TokenSpaceGuid.PcdMsmDgtEnableOffset|0x0018|UINT32|0x0000a40d
+  gHtcHd2TokenSpaceGuid.PcdMsmDgtClearOffset|0x001C|UINT32|0x0000a40e
+  gHtcHd2TokenSpaceGuid.PcdMsmGptVector|8|UINT32|0x0000a40f
+  gHtcHd2TokenSpaceGuid.PcdMsmDgtTimerFreq|4800000|UINT32|0x0000a410
 
 [PcdsFixedAtBuild]
   gHtcHd2TokenSpaceGuid.PcdFirmwareVendor|L"HTC Leo Revival Project"|VOID*|0x30000052
