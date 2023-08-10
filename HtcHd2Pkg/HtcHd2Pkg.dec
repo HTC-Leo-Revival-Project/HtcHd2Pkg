@@ -37,8 +37,19 @@
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferVisibleWidth|480|UINT32|0x0000a404
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferVisibleHeight|800|UINT32|0x0000a405
 
+  # GPT Timer
   gHtcHd2TokenSpaceGuid.PcdMsmGptBase|0xAC100000|UINT32|0x0000a406
   gHtcHd2TokenSpaceGuid.PcdMsmGptMatchValOffset|0x0000|UINT32|0x0000a407
   gHtcHd2TokenSpaceGuid.PcdMsmGptCountValOffset|0x0004|UINT32|0x0000a408
   gHtcHd2TokenSpaceGuid.PcdMsmGptEnableOffset|0x0008|UINT32|0x0000a40a
   gHtcHd2TokenSpaceGuid.PcdMsmGptClearOffset|0x000C|UINT32|0x0000a40b
+
+[PcdsFixedAtBuild]
+  gHtcHd2TokenSpaceGuid.PcdFirmwareVendor|L"HTC Leo Revival Project"|VOID*|0x30000052
+  gHtcHd2TokenSpaceGuid.PcdSystemProductName|L"HTC HD2"|VOID*|0x30000053
+  gHtcHd2TokenSpaceGuid.PcdSystemVersion|L""|VOID*|0x30000054
+  gHtcHd2TokenSpaceGuid.PcdBaseBoardProductName|L"HTC HD2"|VOID*|0x30000055
+  gHtcHd2TokenSpaceGuid.PcdBaseBoardVersion|L""|VOID*|0x30000056
+  gHtcHd2TokenSpaceGuid.PcdCPUInfo|L""|VOID*|0x30000060
+  gHtcHd2TokenSpaceGuid.PcdBiosVersionString|L"Testing"|VOID*|0x00010069
+  gHtcHd2TokenSpaceGuid.PcdBiosVersionForBmc|L"Testing"|VOID*|0x00010070
