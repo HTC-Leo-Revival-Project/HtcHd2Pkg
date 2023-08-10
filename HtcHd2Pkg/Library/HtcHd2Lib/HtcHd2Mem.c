@@ -25,6 +25,7 @@
 // DDR attributes
 #define DDR_ATTRIBUTES_CACHED           ARM_MEMORY_REGION_ATTRIBUTE_WRITE_BACK
 #define DDR_ATTRIBUTES_UNCACHED         ARM_MEMORY_REGION_ATTRIBUTE_UNCACHED_UNBUFFERED
+#define WRITE_BACK_XN                   ARM_MEMORY_REGION_ATTRIBUTE_WRITE_BACK
 
 #define QSD8250_PERIPH_BASE              0xA0000000
 #define QSD8250_PERIPH_SIZE              0x0C300000
@@ -34,7 +35,9 @@ STATIC struct ReservedMemory {
     EFI_PHYSICAL_ADDRESS         Size;
 } ReservedMemoryBuffer [] = {
     { 0x00000000, 0x00100000 },    // APPSBL
-    { 0x02A00000, 0x000BBB00 },    // cont_splash_region (framebuffer)
+    { 0x00100000, 0x00100000 },    // SMEM
+    { 0x00200000, 0x00200000 },    // OEMSBL
+    { 0x02A00000, 0x000BBB00 },    // Display Reserved
 };
 
 /**
@@ -116,11 +119,17 @@ ArmPlatformGetVirtualMemoryMap (
     if (PcdGet64 (PcdSystemMemoryBase) != 0x0) {
       // SOC peripherals before DDR
       VirtualMemoryTable[Index].PhysicalBase    = 0x00000000;
-      VirtualMemoryTable[Index].VirtualBase     = VirtualMemoryTable[Index].VirtualBase;
-      VirtualMemoryTable[Index].Length          = PcdGet64 (PcdSystemMemoryBase);
+      VirtualMemoryTable[Index].VirtualBase     = VirtualMemoryTable[Index].PhysicalBase;
+      VirtualMemoryTable[Index].Length          = PcdGet64 (PcdSystemMemoryBase) - 0x01800000;
       VirtualMemoryTable[Index].Attributes      = ARM_MEMORY_REGION_ATTRIBUTE_DEVICE;
       Index++;
     }
+
+    // MPU protected DDR
+    VirtualMemoryTable[Index].PhysicalBase    = 0x10000000;
+    VirtualMemoryTable[Index].VirtualBase     = VirtualMemoryTable[Index].PhysicalBase;
+    VirtualMemoryTable[Index].Length          = PcdGet64 (PcdSystemMemoryBase) - 0x10000000;
+    VirtualMemoryTable[Index].Attributes      = WRITE_BACK_XN;
 
     // DDR - 448 MB section
     VirtualMemoryTable[Index].PhysicalBase    = PcdGet64 (PcdSystemMemoryBase);
