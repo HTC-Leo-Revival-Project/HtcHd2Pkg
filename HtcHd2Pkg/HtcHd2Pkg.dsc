@@ -161,7 +161,7 @@
   #IpIoLib|NetworkPkg/Library/DxeIpIoLib/DxeIpIoLib.inf
   #UdpIoLib|NetworkPkg/Library/DxeUdpIoLib/DxeUdpIoLib.inf
 
-  # ArmPkg/Drivers/ArmGic/ArmGicDxe.inf
+  HtcHd2Pkg/Drivers/InterruptDxe/InterruptDxe.inf
   # ArmPkg/Drivers/TimerDxe/TimerDxe.inf
 
   MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
