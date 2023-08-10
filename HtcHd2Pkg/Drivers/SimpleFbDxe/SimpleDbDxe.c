@@ -21,7 +21,7 @@
 #define VNBYTES(bpix)	(1 << (bpix)) / 8
 #define VNBITS(bpix)	(1 << (bpix))
 
-#define FB_BITS_PER_PIXEL                   (32)
+#define FB_BITS_PER_PIXEL                   (FixedPcdGet32(PcdMipiFrameBufferPixelBpp))
 #define FB_BYTES_PER_PIXEL                  (FB_BITS_PER_PIXEL / 8)
 
 /*
