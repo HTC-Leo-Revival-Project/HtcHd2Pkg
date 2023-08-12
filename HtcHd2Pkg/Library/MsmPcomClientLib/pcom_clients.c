@@ -1,0 +1,393 @@
+/*
+ * Copyright (c) 2007-2010, Code Aurora Forum. All rights reserved.
+ *
+ * This software is licensed under the terms of the GNU General Public
+ * License version 2, as published by the Free Software Foundation, and
+ * may be copied, distributed, and modified under those terms.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ */
+
+#include <Library/IoLib.h>
+#include <Library/ArmLib.h>
+#include <Library/DebugLib.h>
+
+#include <Chipset/iomap.h>
+#include <Chipset/reg.h>
+#include <Chipset/gpio.h>
+#include <Library/Pcom.h>
+#include <Library/PcomClients.h>
+
+VOID
+pcom_vreg_control(UINTN Vreg, UINTN Level, UINTN State)
+{
+    UINTN IsEnabled = (State ? PCOM_ENABLE : PCOM_DISABLE);
+
+	/* If turning it ON, set the level first. */
+    if(State) {
+		do {
+            msm_proc_comm(PCOM_VREG_SET_LEVEL, &Vreg, &Level);
+		}while(PCOM_CMD_SUCCESS != MmioRead32(APP_STATUS));
+    }
+	
+	do {
+        msm_proc_comm(PCOM_VREG_SWITCH, &Vreg, &IsEnabled);
+    }while(PCOM_CMD_SUCCESS != MmioRead32(APP_STATUS));
+}
+
+VOID
+pcom_sdcard_power(UINT32 state)
+{
+    UINTN v = PCOM_VREG_SDC;
+	UINTN IsEnabled = (state ? PCOM_ENABLE : PCOM_DISABLE);
+
+	while(1)
+	{
+		msm_proc_comm(PCOM_VREG_SWITCH, &v, &IsEnabled);
+
+        if(PCOM_CMD_SUCCESS != MmioRead32(APP_STATUS)) {
+			DEBUG((EFI_D_ERROR, "Error: PCOM_VREG_SWITCH failed...retrying\n"));
+		} else {
+			DEBUG((EFI_D_INFO, "PCOM_VREG_SWITCH DONE\n"));
+			break;
+		}
+    }
+}
+
+VOID pcom_sdcard_gpio_config(UINT32 instance)
+{
+	//Note: GPIO_NO_PULL is for clock lines.
+	switch (instance) {
+		case 1:
+			/* Some cards had crc erorrs on multiblock reads.
+			 * Increasing drive strength from 8 to 16 fixed that.
+			 */
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(51, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_16MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(52, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_16MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(53, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_16MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(54, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_16MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(55, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_16MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(56, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_NO_PULL, MSM_GPIO_CFG_16MA), MSM_GPIO_CFG_ENABLE);
+			break;
+
+		case 2:
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(62, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_NO_PULL, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(63, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(64, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(65, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(66, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(67, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			break;
+
+		case 3:
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(88, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_NO_PULL, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(89, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(90, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(91, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(92, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(93, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(158, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(159, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(160, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(161, 1, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			break;
+
+		case 4:
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(142, 3, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_NO_PULL, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(143, 3, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(144, 2, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(145, 2, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(146, 3, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			pcom_gpio_tlmm_config(MSM_GPIO_CFG(147, 3, MSM_GPIO_CFG_OUTPUT, MSM_GPIO_CFG_PULL_UP, MSM_GPIO_CFG_8MA), MSM_GPIO_CFG_ENABLE);
+			break;
+    }
+}
+
+//---- USB HS related proc_comm clients
+VOID
+pcom_usb_vbus_power(UINT32 state)
+{
+    UINTN v = PCOM_MPP_FOR_USB_VBUS;
+	UINTN IsEnabled = (PM_MPP__DLOGIC__LVL_VDD << 16) | (state ? PM_MPP__DLOGIC_OUT__CTRL_HIGH : PM_MPP__DLOGIC_OUT__CTRL_LOW);
+
+	msm_proc_comm(PCOM_PM_MPP_CONFIG, &v, &IsEnabled);
+
+    if(PCOM_CMD_SUCCESS != MmioRead32(APP_STATUS)) {
+		DEBUG((EFI_D_ERROR, "Error: PCOM_MPP_CONFIG failed... not retrying\n"));
+    } else {
+		DEBUG((EFI_D_INFO, "PCOM_MPP_CONFIG DONE\n"));
+    }
+}
+
+VOID
+pcom_usb_reset_phy(VOID)
+{
+	while(1)
+	{
+        msm_proc_comm(PCOM_MSM_HSUSB_PHY_RESET, 0, 0);
+
+        if(PCOM_CMD_SUCCESS != MmioRead32(APP_STATUS)) {
+			DEBUG((EFI_D_ERROR, "Error: PCOM_MSM_HSUSB_PHY_RESET failed...not retrying\n"));
+			break; // remove to retry
+        } else {
+			DEBUG((EFI_D_INFO, "PCOM_MSM_HSUSB_PHY_RESET DONE\n"));
+            break;
+        }
+    }
+}
+
+/* TODO: merge */
+VOID
+pcom_enable_hsusb_clk(VOID)
+{
+    pcom_clock_enable(PCOM_USB_HS_CLK);
+}
+
+VOID
+pcom_disable_hsusb_clk(VOID)
+{
+    pcom_clock_disable(PCOM_USB_HS_CLK);
+}
+
+//---- SD card related proc_comm clients
+VOID
+pcom_set_sdcard_clk_flags(UINT32 instance, UINT32 flags)
+{
+	switch(instance){
+		case 1:
+			pcom_set_clock_flags(PCOM_SDC1_CLK, flags);
+			break;
+		case 2:
+			pcom_set_clock_flags(PCOM_SDC2_CLK, flags);
+			break;
+		case 3:
+			pcom_set_clock_flags(PCOM_SDC3_CLK, flags);
+			break;
+		case 4:
+			pcom_set_clock_flags(PCOM_SDC4_CLK, flags);
+			break;
+	}
+}
+
+VOID
+pcom_set_sdcard_clk(UINT32 instance, UINT32 rate)
+{
+	switch(instance){
+		case 1:
+			pcom_clock_set_rate(PCOM_SDC1_CLK, rate);
+			break;
+		case 2:
+			pcom_clock_set_rate(PCOM_SDC2_CLK, rate);
+			break;
+		case 3:
+			pcom_clock_set_rate(PCOM_SDC3_CLK, rate);
+			break;
+		case 4:
+			pcom_clock_set_rate(PCOM_SDC4_CLK, rate);
+			break;
+	}
+}
+
+UINT32
+pcom_get_sdcard_clk(UINT32 instance)
+{
+	UINT32 rate = 0;
+	switch(instance){
+		case 1:
+			rate = pcom_clock_get_rate(PCOM_SDC1_CLK);
+			break;
+		case 2:
+			rate = pcom_clock_get_rate(PCOM_SDC2_CLK);
+			break;
+		case 3:
+			rate = pcom_clock_get_rate(PCOM_SDC3_CLK);
+			break;
+		case 4:
+			rate = pcom_clock_get_rate(PCOM_SDC4_CLK);
+			break;
+	}
+	return rate;
+}
+
+VOID
+pcom_enable_sdcard_clk(UINT32 instance)
+{
+	switch(instance){
+		case 1:
+			pcom_clock_enable(PCOM_SDC1_CLK);
+			break;
+		case 2:
+			pcom_clock_enable(PCOM_SDC2_CLK);
+			break;
+		case 3:
+			pcom_clock_enable(PCOM_SDC3_CLK);
+			break;
+		case 4:
+			pcom_clock_enable(PCOM_SDC4_CLK);
+			break;
+	}
+}
+
+VOID
+pcom_disable_sdcard_clk(UINT32 instance)
+{
+	switch(instance){
+		case 1:
+			pcom_clock_disable(PCOM_SDC1_CLK);
+			break;
+		case 2:
+			pcom_clock_disable(PCOM_SDC2_CLK);
+			break;
+		case 3:
+			pcom_clock_disable(PCOM_SDC3_CLK);
+			break;
+		case 4:
+			pcom_clock_disable(PCOM_SDC4_CLK);
+			break;
+	}
+}
+
+VOID
+pcom_enable_sdcard_pclk(UINT32 instance)
+{
+	switch(instance){
+		case 1:
+			pcom_clock_enable(PCOM_SDC1_PCLK);
+			break;
+		case 2:
+			pcom_clock_enable(PCOM_SDC2_PCLK);
+			break;
+		case 3:
+			pcom_clock_enable(PCOM_SDC3_PCLK);
+			break;
+		case 4:
+			pcom_clock_enable(PCOM_SDC4_PCLK);
+			break;
+	}
+}
+
+VOID
+pcom_disable_sdcard_pclk(UINT32 instance)
+{
+	switch(instance){
+		case 1:
+			pcom_clock_disable(PCOM_SDC1_PCLK);
+			break;
+		case 2:
+			pcom_clock_disable(PCOM_SDC2_PCLK);
+			break;
+		case 3:
+			pcom_clock_disable(PCOM_SDC3_PCLK);
+			break;
+		case 4:
+			pcom_clock_disable(PCOM_SDC4_PCLK);
+			break;
+	}
+}
+
+UINT32 
+pcom_is_sdcard_clk_enabled(UINT32 instance)
+{
+	UINT32 Status = EFI_SUCCESS;
+	switch(instance){
+		case 1:
+			Status = pcom_clock_is_enabled(PCOM_SDC1_CLK);
+			break;
+		case 2:
+			Status = pcom_clock_is_enabled(PCOM_SDC2_CLK);
+			break;
+		case 3:
+			Status = pcom_clock_is_enabled(PCOM_SDC3_CLK);
+			break;
+		case 4:
+			Status = pcom_clock_is_enabled(PCOM_SDC4_CLK);
+			break;
+	}
+	return Status;
+}
+
+UINT32 
+pcom_is_sdcard_pclk_enabled(UINT32 instance)
+{
+	UINT32 Status = EFI_SUCCESS;
+	switch(instance){
+		case 1:
+			Status = pcom_clock_is_enabled(PCOM_SDC1_PCLK);
+			break;
+		case 2:
+			Status = pcom_clock_is_enabled(PCOM_SDC2_PCLK);
+			break;
+		case 3:
+			Status = pcom_clock_is_enabled(PCOM_SDC3_PCLK);
+			break;
+		case 4:
+			Status = pcom_clock_is_enabled(PCOM_SDC4_PCLK);
+			break;
+	}
+	return Status;
+}
+
+//---- UART related proc_comm sdcard clients.
+UINT32 
+pcom_is_uart_clk_enabled(UINT32 instance)
+{
+	// TODO: Is this needed?
+	return 1;
+}
+
+UINT32
+pcom_get_uart_clk(UINT32 uart_base_addr)
+{
+	UINT32 rate = 0;
+	switch(uart_base_addr){
+		case MSM_UART1_BASE:
+			rate = pcom_clock_get_rate(PCOM_UART1_CLK);
+			break;
+		case MSM_UART2_BASE:
+			rate = pcom_clock_get_rate(PCOM_UART2_CLK);
+			break;
+		case MSM_UART3_BASE:
+			rate = pcom_clock_get_rate(PCOM_UART3_CLK);
+			break;
+		default:
+			rate = 0;
+	}
+	return rate;
+}
+
+/* LCD_NS_REG, LCD_MD_REG affected */
+VOID
+pcom_set_lcdc_clk(UINT32 rate)
+{
+	pcom_clock_set_rate(PCOM_MDP_LCDC_PCLK_CLK, rate);
+}
+
+VOID
+pcom_enable_lcdc_pad_clk(VOID)
+{
+	pcom_clock_enable(PCOM_MDP_LCDC_PAD_PCLK_CLK);
+}
+
+/* enables LCD_NS_REG->LCD_CLK_BRANCH_ENA */
+VOID
+pcom_enable_lcdc_clk(VOID)
+{
+	pcom_clock_enable(PCOM_MDP_LCDC_PCLK_CLK);
+}
+
+/* enables LCD_NS_REG->MNCNTR_EN,LCD_ROOT_ENA, LCD_CLK_EXT_BRANCH_ENA */
+UINT32
+pcom_get_lcdc_clk(VOID)
+{
+    return pcom_clock_get_rate(PCOM_MDP_LCDC_PCLK_CLK);
+}
+
+VOID
+pcom_end_cmds(VOID)
+{
+	msm_proc_comm(PROC_COMM_END_CMDS, 0, 0);
+}

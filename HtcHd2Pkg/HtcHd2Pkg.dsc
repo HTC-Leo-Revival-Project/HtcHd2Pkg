@@ -57,6 +57,10 @@
   # SimpleFbDxe
   FrameBufferBltLib|HtcHd2Pkg/Library/FrameBufferBltLib/FrameBufferBltLib.inf
 
+  # Little kernel Libraries
+  MsmPcomLib|HtcHd2Pkg/Library/MsmPcomLib/MsmPcomLib.inf
+  MsmPcomClientLib|HtcHd2Pkg/Library/MsmPcomClientLib/MsmPcomClientLib.inf
+
 [LibraryClasses.common.SEC]
   PrePiLib|EmbeddedPkg/Library/PrePiLib/PrePiLib.inf
   ExtractGuidedSectionLib|EmbeddedPkg/Library/PrePiExtractGuidedSectionLib/PrePiExtractGuidedSectionLib.inf
