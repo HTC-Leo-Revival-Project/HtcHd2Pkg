@@ -185,6 +185,9 @@
   HtcHd2Pkg/Drivers/HtcHd2Dxe/HtcHd2Dxe.inf
   HtcHd2Pkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
 
+  # SoC Drivers
+  HtcHd2Pkg/Drivers/ClockDxe/ClockDxe.inf
+
   #
   # FAT filesystem + GPT/MBR partitioning
   #

@@ -143,6 +143,9 @@ APRIORI DXE {
   INF HtcHd2Pkg/Drivers/HtcHd2Dxe/HtcHd2Dxe.inf
   INF HtcHd2Pkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
 
+  # SoC Drivers
+  INF HtcHd2Pkg/Drivers/ClockDxe/ClockDxe.inf
+
   #
   # FAT filesystem + GPT/MBR partitioning
   #
