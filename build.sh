@@ -10,7 +10,7 @@ GCC5_ARM_PREFIX=arm-none-eabi- build -s -n 0 -a ARM -t GCC5 -p HtcHd2Pkg/HtcHd2P
 chmod +x build_boot_shim.sh
 ./build_boot_shim.sh
 
-cat BootShim/BootShim.bin workspace/Build/HTCHd2Pkg/DEBUG_GCC5/FV/QSD8250_UEFI.fd >>ImageResources/Tools/lk.bin
+cat BootShim/BootShim.bin workspace/Build/HtcHd2Pkg/DEBUG_GCC5/FV/QSD8250_UEFI.fd >>ImageResources/Tools/lk.bin
 
 mkbootimg --kernel ImageResources/Tools/lk.bin --base 0x11800000 --kernel_offset 0x00008000 -o ImageResources/uefi.img
 

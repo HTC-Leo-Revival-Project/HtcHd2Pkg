@@ -162,7 +162,7 @@
   #UdpIoLib|NetworkPkg/Library/DxeUdpIoLib/DxeUdpIoLib.inf
 
   HtcHd2Pkg/Drivers/InterruptDxe/InterruptDxe.inf
-  HtcHd2Pkg/Drivers/InterruptDxe/InterruptDxe.inf
+  HtcHd2Pkg/Drivers/TimerDxe/TimerDxe.inf
 
   MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
 

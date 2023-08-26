@@ -32,7 +32,7 @@
 [Packages]
   MdePkg/MdePkg.dec
   MdeModulePkg/MdeModulePkg.dec
-  HTCLeoPkg/HTCLeoPkg.dec
+  HtcHd2Pkg/HtcHd2Pkg.dec
 
 [FixedPcd]
-  gHTCLeoTokenSpaceGuid.PcdMipiFrameBufferPixelBpp
+  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferPixelBpp
