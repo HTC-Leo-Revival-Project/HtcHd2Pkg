@@ -34,11 +34,11 @@ struct FRAME_BUFFER_CONFIGURE {
 };
 
 CONST EFI_PIXEL_BITMASK mRgbPixelMasks = {
-  0x000000ff, 0x0000ff00, 0x00ff0000, 0xff000000
+  0xf800, 0x07e0, 0x001f, 0x0000
 };
 
 CONST EFI_PIXEL_BITMASK mBgrPixelMasks = {
-  0x00ff0000, 0x0000ff00, 0x000000ff, 0xff000000
+  0xff0000, 0x00ff00, 0x0000ff
 };
 
 /**
@@ -49,6 +49,7 @@ CONST EFI_PIXEL_BITMASK mBgrPixelMasks = {
   @param PixelShl      Left shift array.
   @param PixelShr      Right shift array.
 **/
+// Add support for the RGB565 pixel format to FrameBufferBltLibConfigurePixelFormat
 VOID
 FrameBufferBltLibConfigurePixelFormat (
   IN CONST EFI_PIXEL_BITMASK    *BitMask,
@@ -83,7 +84,7 @@ FrameBufferBltLibConfigurePixelFormat (
   MergedMasks = (UINT32) (MergedMasks | Masks[3]);
 
   ASSERT (MergedMasks != 0);
-  *BytesPerPixel = (FixedPcdGet32(PcdMipiFrameBufferPixelBpp) / 8);
+  *BytesPerPixel = (FixedPcdGet32(PcdMipiFrameBufferPixelBpp) / 8); // For RGB565, each pixel is 16 bits (2 bytes)
   DEBUG ((DEBUG_INFO, "Bytes per pixel: %d\n", *BytesPerPixel));
 }
 
@@ -203,14 +204,7 @@ FrameBufferBltLibVideoFill (
   UINTN                             IndexX;
   UINTN                             IndexY;
   UINT8                             *Destination;
-  UINT8                             Uint8;
-  UINT32                            Uint32;
-  UINT64                            WideFill;
-  BOOLEAN                           UseWideFill;
-  BOOLEAN                           LineBufferReady;
-  UINTN                             Offset;
-  UINTN                             WidthInBytes;
-  UINTN                             SizeInBytes;
+  UINT16                            Uint16;
 
   //
   // BltBuffer to Video: Source is BltBuffer, destination is Video
@@ -230,101 +224,35 @@ FrameBufferBltLibVideoFill (
     return RETURN_INVALID_PARAMETER;
   }
 
-  WidthInBytes = Width * Configure->BytesPerPixel;
-
-  Uint32 = *(UINT32*) Color;
-  WideFill =
-    (UINT32) (
-    (((Uint32 << Configure->PixelShl[0]) >> Configure->PixelShr[0]) &
-     Configure->PixelMasks.RedMask) |
-     (((Uint32 << Configure->PixelShl[1]) >> Configure->PixelShr[1]) &
-      Configure->PixelMasks.GreenMask) |
-      (((Uint32 << Configure->PixelShl[2]) >> Configure->PixelShr[2]) &
-       Configure->PixelMasks.BlueMask)
-      );
-  DEBUG ((EFI_D_VERBOSE, "VideoFill: color=0x%x, wide-fill=0x%x\n",
-          Uint32, WideFill));
-
-  //
-  // If the size of the pixel data evenly divides the sizeof
-  // WideFill, then a wide fill operation can be used
-  //
-  UseWideFill = TRUE;
-  if ((sizeof (WideFill) % Configure->BytesPerPixel) == 0) {
-    for (IndexX = Configure->BytesPerPixel; IndexX < sizeof (WideFill); IndexX++) {
-      ((UINT8*) &WideFill)[IndexX] = ((UINT8*) &WideFill)[IndexX % Configure->BytesPerPixel];
-    }
-  } else {
-    //
-    // If all the bytes in the pixel are the same value, then use
-    // a wide fill operation.
-    //
-    for (
-      IndexX = 1, Uint8 = ((UINT8*) &WideFill)[0];
-      IndexX < Configure->BytesPerPixel;
-      IndexX++) {
-      if (Uint8 != ((UINT8*) &WideFill)[IndexX]) {
-        UseWideFill = FALSE;
-        break;
-      }
-    }
-    if (UseWideFill) {
-      SetMem (&WideFill, sizeof (WideFill), Uint8);
-    }
+  if (Configure->PixelFormat != PixelRedGreenBlueReserved8BitPerColor &&
+      Configure->PixelFormat != PixelBlueGreenRedReserved8BitPerColor) {
+    DEBUG((EFI_D_VERBOSE, "VideoFill: Unsupported pixel format\n"));
+    return RETURN_INVALID_PARAMETER;
   }
 
-  if (UseWideFill && (DestinationX == 0) && (Width == Configure->PixelsPerScanLine)) {
-    DEBUG ((EFI_D_VERBOSE, "VideoFill (wide, one-shot)\n"));
-    Offset = DestinationY * Configure->PixelsPerScanLine;
-    Offset = Configure->BytesPerPixel * Offset;
-    Destination = Configure->FrameBuffer + Offset;
-    SizeInBytes = WidthInBytes * Height;
-    if (SizeInBytes >= 8) {
-      SetMem32 (Destination, SizeInBytes & ~3, (UINT32) WideFill);
-      Destination += SizeInBytes & ~3;
-      SizeInBytes &= 3;
-    }
-    if (SizeInBytes > 0) {
-      SetMem (Destination, SizeInBytes, (UINT8) (UINTN) WideFill);
-    }
-  } else {
-    LineBufferReady = FALSE;
-    for (IndexY = DestinationY; IndexY < (Height + DestinationY); IndexY++) {
-      Offset = (IndexY * Configure->PixelsPerScanLine) + DestinationX;
-      Offset = Configure->BytesPerPixel * Offset;
-      Destination = Configure->FrameBuffer + Offset;
+  // Convert color to 5-6-5 RGB format
+  Uint16 = ((Color->Red >> 3) << 11) | ((Color->Green >> 2) << 5) | (Color->Blue >> 3);
 
-      if (UseWideFill && (((UINTN) Destination & 7) == 0)) {
-        DEBUG ((EFI_D_VERBOSE, "VideoFill (wide)\n"));
-        SizeInBytes = WidthInBytes;
-        if (SizeInBytes >= 8) {
-          SetMem64 (Destination, SizeInBytes & ~7, WideFill);
-          Destination += SizeInBytes & ~7;
-          SizeInBytes &= 7;
-        }
-        if (SizeInBytes > 0) {
-          CopyMem (Destination, &WideFill, SizeInBytes);
-        }
-      } else {
-        DEBUG ((EFI_D_VERBOSE, "VideoFill (not wide)\n"));
-        if (!LineBufferReady) {
-          CopyMem (Configure->LineBuffer, &WideFill, Configure->BytesPerPixel);
-          for (IndexX = 1; IndexX < Width; ) {
-            CopyMem (
-              (Configure->LineBuffer + (IndexX * Configure->BytesPerPixel)),
-              Configure->LineBuffer,
-              MIN (IndexX, Width - IndexX) * Configure->BytesPerPixel
-            );
-            IndexX += MIN (IndexX, Width - IndexX);
-          }
-          LineBufferReady = TRUE;
-        }
-        CopyMem (Destination, Configure->LineBuffer, WidthInBytes);
-      }
-    }
-  }
+  // Calculate the offset to the starting pixel
+  UINTN Offset = (DestinationY * Configure->PixelsPerScanLine) + DestinationX;
+  Offset = Configure->BytesPerPixel * Offset;
+  Destination = Configure->FrameBuffer + Offset;
 
-  return RETURN_SUCCESS;
+  // Fill the video buffer
+  for (IndexY = 0; IndexY < Height; IndexY++) {
+    for (IndexX = 0; IndexX < Width; IndexX++) {
+      // Write 16-bit color value to the destination
+      *(UINT16*)Destination = Uint16;
+      // Move to the next pixel
+      Destination += Configure->BytesPerPixel;
+    }
+
+    // Move to the next line
+    Offset = Configure->BytesPerPixel * Configure->PixelsPerScanLine;
+    Destination += Offset - Width * Configure->BytesPerPixel;
+    }
+
+  return EFI_SUCCESS;
 }
 
 /**
@@ -342,7 +270,7 @@ FrameBufferBltLibVideoFill (
   @param[in]  Height        Height.
   @param[in]  Delta         Number of bytes in a row of BltBuffer.
 
-  @retval RETURN_INVALID_PARAMETER Invalid parameter were passed in.
+  @retval RETURN_INVALID_PARAMETER Invalid parameter was passed in.
   @retval RETURN_SUCCESS           The Blt operation was performed successfully.
 **/
 RETURN_STATUS
@@ -472,7 +400,7 @@ FrameBufferBltLibBufferToVideo (
   UINT8                                    *Source;
   UINT8                                    *Destination;
   UINTN                                    IndexX;
-  UINT32                                   Uint32;
+  UINT16                                   Color;
   UINTN                                    Offset;
   UINTN                                    WidthInBytes;
 
@@ -510,31 +438,18 @@ FrameBufferBltLibBufferToVideo (
     Offset = Configure->BytesPerPixel * Offset;
     Destination = Configure->FrameBuffer + Offset;
 
-    if (Configure->PixelFormat == PixelBlueGreenRedReserved8BitPerColor) {
-      Source = (UINT8 *) BltBuffer + (SrcY * Delta);
-    } else {
-      for (IndexX = 0; IndexX < Width; IndexX++) {
-        Blt =
-          (EFI_GRAPHICS_OUTPUT_BLT_PIXEL *) (
-              (UINT8 *) BltBuffer +
-              (SrcY * Delta) +
-              ((SourceX + IndexX) * sizeof (EFI_GRAPHICS_OUTPUT_BLT_PIXEL))
-            );
-        Uint32 = *(UINT32*) Blt;
-        *(UINT32*) (Configure->LineBuffer + (IndexX * Configure->BytesPerPixel)) =
-          (UINT32) (
-              (((Uint32 << Configure->PixelShl[0]) >> Configure->PixelShr[0]) &
-               Configure->PixelMasks.RedMask) |
-              (((Uint32 << Configure->PixelShl[1]) >> Configure->PixelShr[1]) &
-               Configure->PixelMasks.GreenMask) |
-              (((Uint32 << Configure->PixelShl[2]) >> Configure->PixelShr[2]) &
-               Configure->PixelMasks.BlueMask)
-            );
-      }
-      Source = Configure->LineBuffer;
-    }
+    Source = (UINT8 *) BltBuffer + (SrcY * Delta);
 
-    CopyMem (Destination, Source, WidthInBytes);
+    for (IndexX = 0; IndexX < Width; IndexX++) {
+      Blt = (EFI_GRAPHICS_OUTPUT_BLT_PIXEL *) ((UINT8 *) BltBuffer + (SrcY * Delta) + ((SourceX + IndexX) * sizeof (EFI_GRAPHICS_OUTPUT_BLT_PIXEL)));
+      Color = ((Blt->Red >> 3) << 11) | ((Blt->Green >> 2) << 5) | (Blt->Blue >> 3);
+
+      if (Configure->PixelFormat == PixelBlueGreenRedReserved8BitPerColor) {
+        // Invert the color for the RGB565 format
+        Color = (UINT16) (~Color);
+      }
+        *(UINT16 *) (Destination + (IndexX * Configure->BytesPerPixel)) = Color;
+    }
   }
 
   return RETURN_SUCCESS;
