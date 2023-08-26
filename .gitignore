@@ -1,7 +1,8 @@
-workspace
+workspace/*
 ImageResources/*.bin
 ImageResources/*.img
 ImageResources/Tools/*.nb
 ImageResources/Tools/*.nbh
+ImageResources/Tools/*.bin
 ImageResources/Tools/nbgen
 BootShim/*.bin
