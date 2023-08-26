@@ -120,6 +120,7 @@ READ_LOCK_STATUS   = TRUE
   INF EmbeddedPkg/Drivers/VirtualKeyboardDxe/VirtualKeyboardDxe.inf
 
   INF HtcHd2Pkg/Drivers/HtcHd2Dxe/HtcHd2Dxe.inf
+  INF HtcHd2Pkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
 
   #
   # FAT filesystem + GPT/MBR partitioning
