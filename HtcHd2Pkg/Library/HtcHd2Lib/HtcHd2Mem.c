@@ -33,6 +33,7 @@ STATIC struct ReservedMemory {
     EFI_PHYSICAL_ADDRESS         Offset;
     EFI_PHYSICAL_ADDRESS         Size;
 } ReservedMemoryBuffer [] = {
+    { 0x00000000, 0x00100000 },    // APPSBL
     { 0x02A00000, 0x000BBB00 },    // cont_splash_region (framebuffer)
 };
 
