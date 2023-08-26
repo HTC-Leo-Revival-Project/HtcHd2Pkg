@@ -132,14 +132,14 @@ ArmPlatformGetVirtualMemoryMap (
     VirtualMemoryTable[Index].Attributes      = WRITE_BACK_XN;
 
     // DDR - 448 MB section
-    VirtualMemoryTable[Index].PhysicalBase    = PcdGet64 (PcdSystemMemoryBase);
-    VirtualMemoryTable[Index].VirtualBase     = VirtualMemoryTable[Index].VirtualBase;
+    VirtualMemoryTable[++Index].PhysicalBase    = PcdGet64 (PcdSystemMemoryBase);
+    VirtualMemoryTable[Index].VirtualBase     = VirtualMemoryTable[Index].PhysicalBase;
     VirtualMemoryTable[Index].Length          = PcdGet64 (PcdSystemMemorySize);
     VirtualMemoryTable[Index].Attributes      = CacheAttributes;
 
     // SOC peripherals after DDR
     VirtualMemoryTable[++Index].PhysicalBase  = QSD8250_PERIPH_BASE;
-    VirtualMemoryTable[Index].VirtualBase     = VirtualMemoryTable[Index].VirtualBase;
+    VirtualMemoryTable[Index].VirtualBase     = VirtualMemoryTable[Index].PhysicalBase;
     VirtualMemoryTable[Index].Length          = QSD8250_PERIPH_SIZE;
     VirtualMemoryTable[Index].Attributes      = ARM_MEMORY_REGION_ATTRIBUTE_DEVICE;
 
