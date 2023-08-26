@@ -26,8 +26,8 @@
 #define DDR_ATTRIBUTES_CACHED           ARM_MEMORY_REGION_ATTRIBUTE_WRITE_BACK
 #define DDR_ATTRIBUTES_UNCACHED         ARM_MEMORY_REGION_ATTRIBUTE_UNCACHED_UNBUFFERED
 
-#define QSD8250_PERIPH_BASE              0x00000000
-#define QSD8250_PERIPH_SZ                0x11800000
+#define QSD8250_PERIPH_BASE              0xA0000000
+#define QSD8250_PERIPH_SIZE              0x0C300000
 
 STATIC struct ReservedMemory {
     EFI_PHYSICAL_ADDRESS         Offset;
@@ -111,21 +111,35 @@ ArmPlatformGetVirtualMemoryMap (
         return;
     CacheAttributes = DDR_ATTRIBUTES_CACHED;
     Index = 0;
-    // DDR - 1.0GB section
+
+    if (PcdGet64 (PcdSystemMemoryBase) != 0x0) {
+      // SOC peripherals before DDR
+      VirtualMemoryTable[Index].PhysicalBase    = 0x00000000;
+      VirtualMemoryTable[Index].VirtualBase     = VirtualMemoryTable[Index].VirtualBase;
+      VirtualMemoryTable[Index].Length          = PcdGet64 (PcdSystemMemoryBase);
+      VirtualMemoryTable[Index].Attributes      = ARM_MEMORY_REGION_ATTRIBUTE_DEVICE;
+      Index++;
+    }
+
+    // DDR - 448 MB section
     VirtualMemoryTable[Index].PhysicalBase    = PcdGet64 (PcdSystemMemoryBase);
-    VirtualMemoryTable[Index].VirtualBase     = PcdGet64 (PcdSystemMemoryBase);
+    VirtualMemoryTable[Index].VirtualBase     = VirtualMemoryTable[Index].VirtualBase;
     VirtualMemoryTable[Index].Length          = PcdGet64 (PcdSystemMemorySize);
     VirtualMemoryTable[Index].Attributes      = CacheAttributes;
-    // QSD8250 SOC peripherals
+
+    // SOC peripherals after DDR
     VirtualMemoryTable[++Index].PhysicalBase  = QSD8250_PERIPH_BASE;
-    VirtualMemoryTable[Index].VirtualBase     = QSD8250_PERIPH_BASE;
-    VirtualMemoryTable[Index].Length          = QSD8250_PERIPH_SZ;
+    VirtualMemoryTable[Index].VirtualBase     = VirtualMemoryTable[Index].VirtualBase;
+    VirtualMemoryTable[Index].Length          = QSD8250_PERIPH_SIZE;
     VirtualMemoryTable[Index].Attributes      = ARM_MEMORY_REGION_ATTRIBUTE_DEVICE;
+
     // End of Table
     VirtualMemoryTable[++Index].PhysicalBase  = 0;
     VirtualMemoryTable[Index].VirtualBase     = 0;
     VirtualMemoryTable[Index].Length          = 0;
     VirtualMemoryTable[Index].Attributes      = (ARM_MEMORY_REGION_ATTRIBUTES)0;
+
     ASSERT((Index + 1) <= MAX_VIRTUAL_MEMORY_MAP_DESCRIPTORS);
+
     *VirtualMemoryMap = VirtualMemoryTable;
 }
