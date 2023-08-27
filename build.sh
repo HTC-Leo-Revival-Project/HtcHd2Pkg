@@ -21,7 +21,6 @@ fi
 
 cd ImageResources/Tools
 ./nbgen os.nb
-./nbgen os.payload
 ./yang -F LEOIMG.nbh -f os.nb -t 0x400 -s 64 -d PB8110000 -c 11111111 -v EDK2 -l WWE
 cd ../../
 
