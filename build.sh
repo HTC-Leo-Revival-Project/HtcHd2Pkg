@@ -15,13 +15,13 @@ cat BootShim/BootShim.bin workspace/Build/HtcHd2Pkg/DEBUG_GCC5/FV/QSD8250_UEFI.f
 mkbootimg --kernel ImageResources/Tools/lk.bin --base 0x11800000 --kernel_offset 0x00008000 -o ImageResources/uefi.img
 
 # NBH creation
+if [ ! -f ImageResources/Tools/nbgen ]; then
+	gcc -std=c99 ImageResources/Tools/nbgen.c -o ImageResources/Tools/nbgen
+fi
 
-#if [ ! -f ImageResources/Tools/nbgen ]; then
-#	gcc -std=c99 ImageResources/Tools/nbgen.c -o ImageResources/Tools/nbgen
-#fi
-
-#cd ImageResources/Tools
-#./nbgen os.nb
-#./yang -F LEOIMG.nbh -f os.nb -t 0x400 -s 64 -d PB8110000 -c 11111111 -v EDK2 -l WWE
-#cd ../../
+cd ImageResources/Tools
+./nbgen os.nb
+./nbgen os.payload
+./yang -F LEOIMG.nbh -f os.nb -t 0x400 -s 64 -d PB8110000 -c 11111111 -v EDK2 -l WWE
+cd ../../
 

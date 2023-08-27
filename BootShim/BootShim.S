@@ -1,7 +1,86 @@
-.code 32
+/*
+ * Copyright (c) 2008 Travis Geiselbrecht
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files
+ * (the "Software"), to deal in the Software without restriction,
+ * including without limitation the rights to use, copy, modify, merge,
+ * publish, distribute, sublicense, and/or sell copies of the Software,
+ * and to permit persons to whom the Software is furnished to do so,
+ * subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+
+#define FUNCTION(x) .global x; x:
+
+#define DSB .byte 0x4f, 0xf0, 0x7f, 0xf5
+#define ISB .byte 0x6f, 0xf0, 0x7f, 0xf5
+#define WSPL_VADDR 0x80000000
+
 .text
 .globl _start
 _start:
+	b	reset
+	b 	relocate
+
+//if EDK2 is loaded by wince spl add romhdr
+.org 0x40
+	.word 0x43454345
+	.word (romhdr-_start)+WSPL_VADDR		// virtual address of romhdr
+	.word romhdr-_start				// file address of romhdr
+
+.org 0x00000900
+romhdr:
+	.word 0x2000000				 // dllfirst
+	.word 0x2000000				 // dlllast
+	.word WSPL_VADDR			 // physfirst
+	.word WSPL_VADDR+0x000F0000 //physlast
+	.word 0						 // nummods (no TOCentry after ROMHDR)
+	.word WSPL_VADDR+0x0001cba0 // ulRAMStart
+	.word WSPL_VADDR+0x0001cba0 // ulRAMFree
+	.word WSPL_VADDR+0x001F0000	 // ulRAMEnd
+	.word 0						 // ulCopyEntries
+	.word 0						 // ulCopyOffset
+	.word 0						 // ulProfileLen
+	.word 0						 // ulProfileOffset
+	.word 0						 // numfiles
+	.word 0						 // ulKernelFlags
+	.word 0x80808080			 // ulFSRamPercent
+	.word 0						 // ulDrivglobStart
+	.word 0						 // ulDrivglobLen
+	.hword 0x1C2				 // usCPUType
+	.hword 0x2					 // usMiscFlags
+	.word 0						 // pExtensions
+	.word 0						 // ulTrackingStart
+	.word 0						 // ulTrackingLen
+.org 0x00001000
+
+reset:
+	/* do some cpu setup */
+	mrc		p15, 0, r0, c1, c0, 0
+		/* XXX this is currently for arm926, revist with armv6 cores */
+		/* new thumb behavior, low exception vectors, i/d cache disable, mmu disabled */
+	bic		r0, r0, #(1<<15| 1<<13 | 1<<12)
+	bic		r0, r0, #(1<<2 | 1<<0)
+	mcr		p15, 0, r0, c1, c0, 0
+
+	DSB
+	ISB
+.ltorg
+
+.code 32
+.text
+_relocate:
 	/* see if we need to relocate */
 	adr			r0, _Payload 	//Load the payload adress into r0
 
@@ -28,6 +107,8 @@ UefiBase:
 
 UefiSize:
 	.word UEFI_SIZE
+
+.ltorg
 
 .text
 .align 4
