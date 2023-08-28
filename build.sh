@@ -1,11 +1,12 @@
 #!/bin/bash
 # based on the instructions from edk2-platform
 set -e
+rm -rf ImageResources/*.img ImageResources/Tools/*.bin
 export PACKAGES_PATH=$PWD/../edk2:$PWD/../edk2-platforms:$PWD
 export WORKSPACE=$PWD/workspace
 . ../edk2/edksetup.sh
 # not actually GCC5; it's GCC7 on Ubuntu 18.04.
-GCC5_ARM_PREFIX=arm-none-eabi- build -s -n 0 -a ARM -t GCC5 -p HtcHd2Pkg/HtcHd2Pkg.dsc
+GCC5_ARM_PREFIX=arm-none-eabi- build -s -n 0 -a ARM -t GCC5 -p HtcHd2Pkg/HtcHd2Pkg.dsc -b DEBUG
 
 chmod +x build_boot_shim.sh
 ./build_boot_shim.sh
