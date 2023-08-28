@@ -44,15 +44,14 @@
   BaseLib
   DebugLib
   UefiBootServicesTableLib
-
   MsmPcomClientLib
   TimerLib
 
 [Guids]
 
 [Protocols]
-  gEfiCpuArchProtocolGuid
   gHardwareInterruptProtocolGuid
+  gEmbeddedGpioProtocolGuid
 
 [Pcd]
 

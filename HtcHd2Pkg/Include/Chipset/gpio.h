@@ -189,11 +189,6 @@ enum gpio_irq_trigger {
 
 #define NR_MSM_GPIOS 164
 
-void msm_gpio_config(unsigned config, unsigned disable);
-void msm_gpio_set_owner(unsigned gpio, unsigned owner);
-void msm_gpio_init(void);
-void msm_gpio_deinit(void);
-
 struct gpioregs_t {
 	unsigned out;
 	unsigned in;

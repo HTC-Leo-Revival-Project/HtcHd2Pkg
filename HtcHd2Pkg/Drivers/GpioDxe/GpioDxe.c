@@ -24,8 +24,8 @@
 #include <Library/BaseMemoryLib.h>
 #include <Library/Gpio.h>
 
-#include <Protocol/DevicePath.h>
 #include <Protocol/HardwareInterrupt.h>
+#include <Protocol/EmbeddedGpio.h>
 
 #include <Chipset/iomap.h>
 #include <Chipset/gpio.h>
@@ -71,38 +71,6 @@ int gpio_config(unsigned n, unsigned flags)
 	}
 	
 	return 0;
-}
-
-void gpio_set(unsigned n, unsigned on)
-{
-	gpioregs *r;
-	unsigned b = 0;
-	unsigned v;
-
-	if ((r = find_gpio(n, &b)) == 0)
-		return;
-		
-	gpio_config(n, GPIO_OUTPUT);
-
-	v = MmioRead32(r->out);
-	if (on) {
-		MmioWrite32(r->out, v | b);
-	} else {
-		MmioWrite32(r->out, v & (~b));
-	}
-}
-
-int gpio_get(unsigned n)
-{
-	gpioregs *r;
-	unsigned b = 0;
-
-	if ((r = find_gpio(n, &b)) == 0)
-		return 0;
-		
-	gpio_config(n, GPIO_INPUT);
-
-	return (MmioRead32(r->in) & b) ? 1 : 0;
 }
 
 static void msm_gpio_update_both_edge_detect(unsigned gpio)
@@ -164,6 +132,166 @@ GpioIsr()
 	}
 }
 
+/**
+
+Routine Description:
+
+  Gets the state of a GPIO pin
+
+Arguments:
+
+  This  - pointer to protocol
+  Gpio  - which pin to read
+  Value - state of the pin
+
+Returns:
+
+  EFI_SUCCESS           - GPIO state returned in Value
+  EFI_INVALID_PARAMETER - Value is NULL pointer or Gpio pin is out of range
+**/
+EFI_STATUS
+EFIAPI
+Get (
+  IN  EMBEDDED_GPIO      *This,
+  IN  EMBEDDED_GPIO_PIN  Gpio,
+  OUT UINTN              *Value
+  )
+{
+  EFI_STATUS  Status;
+  UINTN       Index, Offset, RegisterBase;
+
+  gpioregs *r;
+  unsigned b = 0;
+  
+  if ((r = find_gpio(Gpio, &b)) == 0)
+	return 0;
+		
+  gpio_config(Gpio, GPIO_INPUT);
+
+  if (MmioRead32(r->in) & b) {
+    *Value = 1;
+  } else {
+    *Value = 0;
+  }
+
+  return EFI_SUCCESS;
+}
+
+/**
+
+Routine Description:
+
+  Sets the state of a GPIO pin
+
+Arguments:
+
+  This  - pointer to protocol
+  Gpio  - which pin to modify
+  Mode  - mode to set
+
+Returns:
+
+  EFI_SUCCESS           - GPIO set as requested
+  EFI_UNSUPPORTED       - Mode is not supported
+  EFI_INVALID_PARAMETER - Gpio pin is out of range
+**/
+EFI_STATUS
+EFIAPI
+Set (
+  IN  EMBEDDED_GPIO       *This,
+  IN  EMBEDDED_GPIO_PIN   Gpio,
+  IN  EMBEDDED_GPIO_MODE  Mode
+  )
+{
+  EFI_STATUS  Status;
+  UINTN       Index, Offset, RegisterBase;
+
+  gpioregs *r;
+  unsigned b = 0;
+  unsigned v;
+
+  if ((r = find_gpio(Gpio, &b)) == 0)
+	return EFI_INVALID_PARAMETER;
+		
+  gpio_config(Gpio, GPIO_OUTPUT);
+
+  v = MmioRead32(r->out);
+  if (Mode) {
+	MmioWrite32(r->out, v | b);
+  } else {
+	MmioWrite32(r->out, v & (~b));
+  }
+
+  return EFI_SUCCESS;
+}
+
+/**
+
+Routine Description:
+
+  Gets the mode (function) of a GPIO pin
+
+Arguments:
+
+  This  - pointer to protocol
+  Gpio  - which pin
+  Mode  - pointer to output mode value
+
+Returns:
+
+  EFI_SUCCESS           - mode value retrieved
+  EFI_INVALID_PARAMETER - Mode is a null pointer or Gpio pin is out of range
+
+**/
+EFI_STATUS
+EFIAPI
+GetMode (
+  IN  EMBEDDED_GPIO       *This,
+  IN  EMBEDDED_GPIO_PIN   Gpio,
+  OUT EMBEDDED_GPIO_MODE  *Mode
+  )
+{
+  return EFI_UNSUPPORTED;
+}
+
+/**
+
+Routine Description:
+
+  Sets the pull-up / pull-down resistor of a GPIO pin
+
+Arguments:
+
+  This  - pointer to protocol
+  Gpio  - which pin
+  Direction - pull-up, pull-down, or none
+
+Returns:
+
+  EFI_UNSUPPORTED - Can not perform the requested operation
+
+**/
+EFI_STATUS
+EFIAPI
+SetPull (
+  IN  EMBEDDED_GPIO       *This,
+  IN  EMBEDDED_GPIO_PIN   Gpio,
+  IN  EMBEDDED_GPIO_PULL  Direction
+  )
+{
+  return EFI_UNSUPPORTED;
+}
+
+/**
+ Protocol variable definition
+ **/
+EMBEDDED_GPIO  gGpio = {
+  Get,
+  Set,
+  GetMode,
+  SetPull
+};
+
 EFI_STATUS
 EFIAPI
 GpioDxeInitialize(
@@ -172,6 +300,12 @@ GpioDxeInitialize(
 )
 {
   EFI_STATUS  Status = EFI_SUCCESS;
+  EFI_HANDLE       Handle;
+
+  //
+  // Make sure the Gpio protocol has not been installed in the system yet.
+  //
+  ASSERT_PROTOCOL_ALREADY_INSTALLED (NULL, &gEmbeddedGpioProtocolGuid);
 
   // Find the interrupt controller protocol.  ASSERT if not found.
   Status = gBS->LocateProtocol (&gHardwareInterruptProtocolGuid, NULL, (VOID **)&gInterrupt);
@@ -187,6 +321,18 @@ GpioDxeInitialize(
   Status = gInterrupt->RegisterInterruptSource (gInterrupt, INT_GPIO_GROUP1, GpioIsr);
   Status = gInterrupt->RegisterInterruptSource (gInterrupt, INT_GPIO_GROUP2, GpioIsr);
   ASSERT_EFI_ERROR (Status);
+
+  // Install the Embedded GPIO Protocol onto a new handle
+  Handle = NULL;
+  Status = gBS->InstallMultipleProtocolInterfaces (
+                  &Handle,
+                  &gEmbeddedGpioProtocolGuid,
+                  &gGpio,
+                  NULL
+                  );
+  if (EFI_ERROR (Status)) {
+    Status = EFI_OUT_OF_RESOURCES;
+  }
 
   return Status;
 }
