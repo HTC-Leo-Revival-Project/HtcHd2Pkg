@@ -56,12 +56,13 @@ end:
 
 int gpio_config(unsigned n, unsigned flags)
 {
-	gpioregs *r;
+	gpioregs *r = 0;
 	unsigned b = 0;
 	unsigned v;
 
-	if ((r = find_gpio(n, &b)) == 0)
-		return -1;
+	if ((r = find_gpio(n, &b)) == 0) {
+		return EFI_INVALID_PARAMETER;
+    }
 
 	v = MmioRead32(r->oe);
 	if (flags & GPIO_OUTPUT) {
@@ -70,19 +71,24 @@ int gpio_config(unsigned n, unsigned flags)
 		MmioWrite32(r->oe, v & (~b));
 	}
 	
-	return 0;
+	return EFI_SUCCESS;
 }
 
-static void msm_gpio_update_both_edge_detect(unsigned gpio)
+static void msm_gpio_irq_ack(unsigned gpio)
 {
-	gpioregs *r;
+    gpioregs *r = 0;
 	unsigned b = 0;
 
-	if ((r = find_gpio(gpio, &b)) == 0)
-		return;
-
-	int loop_limit = 100;
+    int loop_limit = 100;
 	unsigned pol, val, val2, intstat;
+
+    if ((r = find_gpio(gpio, &b)) == 0)
+		return -1;
+
+    // Clear irq
+    MmioWrite32(r->int_clear, b);
+
+    // msm_gpio_update_both_edge_detect
 	do {
 		val = MmioRead32(r->in);
 		pol = MmioRead32(r->int_pos);
@@ -93,25 +99,6 @@ static void msm_gpio_update_both_edge_detect(unsigned gpio)
 		if (((val ^ val2) & ~intstat) == 0)
 			return;
 	} while (loop_limit-- > 0);
-}
-
-static int msm_gpio_irq_clear(unsigned gpio)
-{
-	gpioregs *r;
-	unsigned b = 0;
-
-	if ((r = find_gpio(gpio, &b)) == 0)
-		return -1;
-
-	MmioWrite32(r->int_clear, b);
-	
-	return 0;
-}
-
-static void msm_gpio_irq_ack(unsigned gpio)
-{
-	msm_gpio_irq_clear(gpio);
-	msm_gpio_update_both_edge_detect(gpio);
 }
 
 VOID
@@ -162,9 +149,6 @@ Get (
 
   gpioregs *r;
   unsigned b = 0;
-  
-  if ((r = find_gpio(Gpio, &b)) == 0)
-	return 0;
 		
   gpio_config(Gpio, GPIO_INPUT);
 
@@ -209,9 +193,6 @@ Set (
   gpioregs *r;
   unsigned b = 0;
   unsigned v;
-
-  if ((r = find_gpio(Gpio, &b)) == 0)
-	return EFI_INVALID_PARAMETER;
 		
   gpio_config(Gpio, GPIO_OUTPUT);
 
