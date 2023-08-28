@@ -27,6 +27,8 @@
 #include <Protocol/HardwareInterrupt.h>
 #include <Protocol/EmbeddedGpio.h>
 
+#include <IndustryStandard/Qsd8250Gpio.h>
+
 #include <Chipset/iomap.h>
 #include <Chipset/gpio.h>
 #include <Chipset/irqs.h>
@@ -82,23 +84,23 @@ static void msm_gpio_irq_ack(unsigned gpio)
     int loop_limit = 100;
 	unsigned pol, val, val2, intstat;
 
-    if ((r = find_gpio(gpio, &b)) == 0)
-		return -1;
+    if ((r = find_gpio(gpio, &b)) != 0)
+    {
+        // Clear irq
+        MmioWrite32(r->int_clear, b);
 
-    // Clear irq
-    MmioWrite32(r->int_clear, b);
-
-    // msm_gpio_update_both_edge_detect
-	do {
-		val = MmioRead32(r->in);
-		pol = MmioRead32(r->int_pos);
-		pol |= ~val;
-		MmioWrite32(r->int_pos, pol);
-		intstat = MmioRead32(r->int_status);
-		val2 = MmioRead32(r->in);
-		if (((val ^ val2) & ~intstat) == 0)
-			return;
-	} while (loop_limit-- > 0);
+        // msm_gpio_update_both_edge_detect
+        do {
+            val = MmioRead32(r->in);
+            pol = MmioRead32(r->int_pos);
+            pol |= ~val;
+            MmioWrite32(r->int_pos, pol);
+            intstat = MmioRead32(r->int_status);
+            val2 = MmioRead32(r->in);
+            if (((val ^ val2) & ~intstat) == 0)
+                return;
+        } while (loop_limit-- > 0);
+    }
 }
 
 VOID
@@ -145,14 +147,15 @@ Get (
   )
 {
   EFI_STATUS  Status;
-  UINTN       Index, Offset, RegisterBase;
 
-  gpioregs *r;
-  unsigned b = 0;
+  gpioregs *GpioRegisters = 0;
+  unsigned Bit = 0;
+
+  GpioRegisters = find_gpio(Gpio, &Bit);
 		
   gpio_config(Gpio, GPIO_INPUT);
 
-  if (MmioRead32(r->in) & b) {
+  if (MmioRead32(GpioRegisters->in) & Bit) {
     *Value = 1;
   } else {
     *Value = 0;
@@ -187,23 +190,7 @@ Set (
   IN  EMBEDDED_GPIO_MODE  Mode
   )
 {
-  EFI_STATUS  Status;
-  UINTN       Index, Offset, RegisterBase;
-
-  gpioregs *r;
-  unsigned b = 0;
-  unsigned v;
-		
-  gpio_config(Gpio, GPIO_OUTPUT);
-
-  v = MmioRead32(r->out);
-  if (Mode) {
-	MmioWrite32(r->out, v | b);
-  } else {
-	MmioWrite32(r->out, v & (~b));
-  }
-
-  return EFI_SUCCESS;
+  return EFI_UNSUPPORTED;
 }
 
 /**
@@ -260,7 +247,26 @@ SetPull (
   IN  EMBEDDED_GPIO_PULL  Direction
   )
 {
-  return EFI_UNSUPPORTED;
+  EFI_STATUS  Status;
+
+  gpioregs *GpioRegisters = 0;
+  unsigned Bit = 0;
+  unsigned Value;
+
+  gpio_config(Gpio, GPIO_OUTPUT);
+  GpioRegisters = find_gpio(Gpio, &Bit);
+  
+  Value = MmioRead32(GpioRegisters->out);
+
+  // a bit hacky
+  if ( Direction == GPIO_PULL_UP ) {
+	MmioWrite32(GpioRegisters->out, Value | Bit);
+  } else 
+  if ( Direction == GPIO_PULL_DOWN ) {
+	MmioWrite32(GpioRegisters->out, Value & (~Bit));
+  }
+
+  return EFI_SUCCESS;
 }
 
 /**
