@@ -187,6 +187,7 @@
 
   # SoC Drivers
   HtcHd2Pkg/Drivers/ClockDxe/ClockDxe.inf
+  HtcHd2Pkg/Drivers/GpioDxe/GpioDxe.inf
 
   #
   # FAT filesystem + GPT/MBR partitioning
