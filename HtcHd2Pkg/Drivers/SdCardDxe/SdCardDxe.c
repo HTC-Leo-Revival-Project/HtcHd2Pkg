@@ -50,6 +50,9 @@ static int high_capacity = 0;
 int scr_valid = 0;
 UINT32 scr[2];
 
+/* Function prototype */
+static void mmc_decode_csd(UINT32 * resp);
+
 /*
  *  Set SD MCLK speed (NOTE: Using pcom)
  */
@@ -683,6 +686,7 @@ SdCardInit()
     }
 
     // Valid SD card found
+    mmc_decode_csd(csd);
 	return 0;
 }
 
@@ -793,6 +797,57 @@ MMCHS_DEVICE_PATH gMmcHsDevicePath =
 	}
 };
 
+#define UNSTUFF_BITS(resp,start,size)					\
+	({								\
+		const int __size = size;				\
+		const UINT32 __mask = (__size < 32 ? 1 << __size : 0) - 1;	\
+		const UINT32 __off = 3 - ((start) / 32);			\
+		const UINT32 __shft = (start) & 31;			\
+		UINT32 __res;						\
+									\
+		__res = resp[__off] >> __shft;				\
+		if (__size + __shft > 32)				\
+			__res |= resp[__off-1] << ((32 - __shft) % 32);	\
+		__res & __mask;						\
+	})
+
+/*
+ * Given a 128-bit response, decode to our card CSD structure.
+ */
+static void mmc_decode_csd(UINT32 * resp)
+{
+	unsigned int mult, csd_struct;
+    unsigned int high_capacity = 0;
+    unsigned long int SizeInMB;
+
+	csd_struct = UNSTUFF_BITS(resp, 126, 2);
+    switch (csd_struct) {
+		case 0:
+			break;
+		case 1:
+			high_capacity = 1;
+			break;
+		default:
+			DEBUG((EFI_D_ERROR, "SD: unrecognised CSD structure version %d\n", csd_struct));
+			return;
+    }
+    gMMCHSMedia.BlockSize = 1 << UNSTUFF_BITS(resp, 80, 4);
+
+    if (high_capacity == 0) {
+        mult = 1 << (UNSTUFF_BITS(resp, 47, 3) + 2);
+        gMMCHSMedia.LastBlock = (1 + UNSTUFF_BITS(resp, 62, 12)) * mult;
+        SizeInMB = gMMCHSMedia.LastBlock * gMMCHSMedia.BlockSize / (1024 * 1024);
+    } else {
+        // High Capacity SD CSD Version 2.0
+        gMMCHSMedia.LastBlock = (1 + UNSTUFF_BITS(resp, 48, 16)) * 1024;
+        SizeInMB = ((1 + UNSTUFF_BITS(resp, 48, 16)) * gMMCHSMedia.BlockSize) / 1024;
+    }
+
+	DEBUG((EFI_D_ERROR, "Detected: %lu blocks of %lu bytes (%luMB) ",
+			gMMCHSMedia.LastBlock,
+			gMMCHSMedia.BlockSize,
+			SizeInMB));
+}
 
 /**
 
@@ -902,12 +957,9 @@ MMCHSReadBlocks(
 )
 {
 	EFI_STATUS Status = EFI_SUCCESS;
-	UINTN      BlockSize;
 	UINTN      ret;
 
-    BlockSize = gMMCHSMedia.BlockSize;
-
-	if (BufferSize % BlockSize != 0) 
+	if (BufferSize % gMMCHSMedia.BlockSize != 0) 
     {
 		DEBUG((EFI_D_ERROR, "MMCHSReadBlocks: BAD buffer!!!\n"));
     	MicroSecondDelay(5000);
@@ -1043,14 +1095,10 @@ SdCardInitialize(
         DEBUG((EFI_D_ERROR, "SD Card inserted!\n"));
         SdCardInit();
 
-        //gMMCHSMedia.LastBlock = (UINT32) mmc_dev.lba;
-        gMMCHSMedia.BlockSize = 512;//mmc_dev.blksz;
-
         UINT8 BlkDump[512];
 		ZeroMem(BlkDump, 512);
 		BOOLEAN FoundMbr = FALSE;
-		//for (UINTN i = 0; i <= MIN(gMMCHSMedia.LastBlock, 50); i++)
-        for (UINTN i = 0; i <= 50; i++)
+		for (UINTN i = 0; i <= MIN(gMMCHSMedia.LastBlock, 50); i++)
 		{
             int blk = mmc_bread(i, 1, &BlkDump);
             if (blk)
@@ -1059,7 +1107,7 @@ SdCardInitialize(
                 {
                     DEBUG((EFI_D_ERROR, "MBR found at %d \n", i));//INFO
                     FoundMbr = TRUE;
-                    //CpuDeadLoop();
+                    CpuDeadLoop();
                     break;
                 }
                 DEBUG((EFI_D_INFO, "MBR not found at %d \n", i));

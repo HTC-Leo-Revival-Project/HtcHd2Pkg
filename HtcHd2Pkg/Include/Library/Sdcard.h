@@ -388,18 +388,4 @@ typedef struct sd_parms {
    UINT32 adm_ch8_rslt_conf_initial; // Initial value of HI0_CH8_RSLT_CONF_SD3                                  
 }sd_parms_t;
 
-/*int  mmc_ready; // Will be set to 1 if sdcard is ready
-
-int  sdcc_init(mmc_t *mmc);
-void sdcc_set_ios(mmc_t *mmc);
-int  sdcc_send_cmd(mmc_t *mmc, mmc_cmd_t *cmd, mmc_data_t *data);
-
-int   mmc_init(mmc_t *mmc);
-int   mmc_register(mmc_t *mmc);
-UINTN mmc_bread(UINT32 start, UINT32 blkcnt, void *dst);
-
-void SDCn_deinit(UINT32 instance);
-int  mmc_legacy_init();
-void sdcard_gpio_config(int instance);*/
-
 #endif /* __MMC_H */
