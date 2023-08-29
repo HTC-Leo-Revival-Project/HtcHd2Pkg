@@ -312,4 +312,7 @@ static gpioregs GPIO_REGS[] = {
 	},
 };
 
+/* Specific gpios definitions */
+#define HTCLEO_GPIO_SD_STATUS 153
+
 #endif	//__PLATFORM_QSD8K_GPIO_HW_H
