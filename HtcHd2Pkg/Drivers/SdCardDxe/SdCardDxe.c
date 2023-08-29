@@ -35,10 +35,724 @@
 #include <Protocol/EmbeddedGpio.h>
 
 #include <Library/Gpio.h>
+#include <Library/Sdcard.h>
 #include <Chipset/iomap.h>
+#include <Chipset/Reg.h>
 #include <Chipset/gpio.h>
 
+#include <Library/Adm.h>
+#include <Library/PcomClients.h>
+
 EMBEDDED_GPIO *gGpio;
+
+struct sd_parms sdcn;
+static int high_capacity = 0;
+int scr_valid = 0;
+UINT32 scr[2];
+
+/*
+ *  Set SD MCLK speed (NOTE: Using pcom)
+ */
+static int SD_MCLK_set(enum SD_MCLK_speed speed)
+{
+    //#ifdef USE_PROC_COMM
+	// SDCn_NS_REG clk enable bits are turned on automatically as part of
+	// setting clk speed. No need to enable sdcard clk explicitely
+    pcom_set_sdcard_clk(sdcn.instance, speed);
+	return(1);
+}
+
+/*
+ * Initialize the specified SD card controller.
+ */
+static int SDCn_init(UINT32 instance)
+{
+	// Initialize SD structure based on the controller instance.
+	sdcn.instance = instance;
+	switch(instance) {
+		case 1:
+			sdcn.base 				= SDC1_BASE;
+			sdcn.ns_addr 			= SDC1_NS_REG;
+			sdcn.md_addr 			= SDC1_MD_REG;
+			sdcn.row_reset_mask 	= ROW_RESET__SDC1___M;
+			sdcn.glbl_clk_ena_mask	= GLBL_CLK_ENA__SDC1_H_CLK_ENA___M;
+			sdcn.adm_crci_num 		= ADM_CRCI_SDC1;
+			break;
+		case 2:
+			sdcn.base 				= SDC2_BASE;
+			sdcn.ns_addr 			= SDC2_NS_REG;
+			sdcn.md_addr 			= SDC2_MD_REG;
+			sdcn.row_reset_mask 	= ROW_RESET__SDC2___M;
+			sdcn.glbl_clk_ena_mask 	= GLBL_CLK_ENA__SDC2_H_CLK_ENA___M;
+			sdcn.adm_crci_num 		= ADM_CRCI_SDC2;
+			break;
+		case 3:
+			sdcn.base 				= SDC3_BASE;
+			sdcn.ns_addr 			= SDC3_NS_REG;
+			sdcn.md_addr 			= SDC3_MD_REG;
+			sdcn.row_reset_mask 	= ROW_RESET__SDC3___M;
+			sdcn.glbl_clk_ena_mask 	= GLBL_CLK_ENA__SDC3_H_CLK_ENA___M;
+			sdcn.adm_crci_num 		= ADM_CRCI_SDC3;
+			break;
+		case 4:
+			sdcn.base 				= SDC4_BASE;
+			sdcn.ns_addr		 	= SDC4_NS_REG;
+			sdcn.md_addr 			= SDC4_MD_REG;
+			sdcn.row_reset_mask 	= ROW_RESET__SDC4___M;
+			sdcn.glbl_clk_ena_mask 	= GLBL_CLK_ENA__SDC4_H_CLK_ENA___M;
+			sdcn.adm_crci_num		= ADM_CRCI_SDC4;
+			break;
+		default:
+			return(0); // Error: incorrect instance number
+   }
+
+	// Set the appropriate bit in GLBL_CLK_ENA to start the HCLK
+	// Save the initial value of the bit for restoring later
+	sdcn.glbl_clk_ena_initial = (sdcn.glbl_clk_ena_mask & MmioRead32(GLBL_CLK_ENA));
+	//printf("BEFORE:: GLBL_CLK_ENA=0x%08x\n",MmioRead32(GLBL_CLK_ENA));
+	//printf("sdcn.glbl_clk_ena_initial = %d\n", sdcn.glbl_clk_ena_initial);
+	if (sdcn.glbl_clk_ena_initial == 0)
+		MmioWrite32(GLBL_CLK_ENA, MmioRead32(GLBL_CLK_ENA) | sdcn.glbl_clk_ena_mask);
+
+	//printf("AFTER_ENABLE:: GLBL_CLK_ENA=0x%08x\n",MmioRead32(GLBL_CLK_ENA));
+
+	// Set SD MCLK to 400KHz for card detection
+	SD_MCLK_set(400000);
+
+    //#ifdef USE_DM
+	// Remember the initial value for restore
+	sdcn.adm_ch8_rslt_conf_initial = MmioRead32(ADM_REG_CH8_RSLT_CONF);
+    //#endif
+
+	// Configure GPIOs using proc_comm
+	//sdcard_gpio_config(sdcn.instance); (use if pcom doesn't work)
+    pcom_sdcard_gpio_config(instance);
+    
+	// Clear all status bits
+	MmioWrite32(sdcn.base + MCI_CLEAR, 0x07FFFFFF);
+
+	// Disable all interrupts sources
+	MmioWrite32(sdcn.base + MCI_INT_MASK0, 0x0);
+	MmioWrite32(sdcn.base + MCI_INT_MASK1, 0x0);
+
+	// Power control to the card, enable MCICLK with power save mode
+	// disabled, otherwise the initialization clock cycles will be
+	// shut off and the card will not initialize.
+	MmioWrite32(sdcn.base + MCI_POWER, MCI_POWER__CONTROL__POWERON);
+	MmioWrite32(sdcn.base + MCI_CLK, (MCI_CLK__SELECT_IN__ON_THE_FALLING_EDGE_OF_MCICLOCK << MCI_CLK__SELECT_IN___S) |MCI_CLK__ENABLE___M);
+
+	// Delay
+	MicroSecondDelay(1000);//udelay
+
+	return(1);
+}
+
+static int mmc_send_cmd(UINT16 cmd, UINT32 arg, UINT32 response[])
+{
+	UINT8 cmd_timeout = 0, cmd_crc_fail = 0, cmd_response_end = 0, n;
+	UINT8 cmd_index = cmd & MCI_CMD__CMD_INDEX___M;
+	UINT32 mci_status;
+
+	// Program command argument before programming command register
+	MmioWrite32(sdcn.base + MCI_ARGUMENT, arg);
+
+	// Program command index and command control bits
+	MmioWrite32(sdcn.base + MCI_CMD, cmd);
+
+	// Check response if enabled
+	if (cmd & MCI_CMD__RESPONSE___M) {
+      // This condition has to be there because CmdCrcFail flag
+      // sometimes gets set before CmdRespEnd gets set
+      // Wait till one of the CMD flags is set
+		while(!(cmd_crc_fail || cmd_timeout || cmd_response_end ||
+              ((cmd_index == CMD5 || cmd_index == ACMD41 || cmd_index == CMD1) && cmd_crc_fail)))
+		{
+			mci_status = MmioRead32(sdcn.base + MCI_STATUS);
+			// command crc failed if flag is set
+			cmd_crc_fail = (mci_status & MCI_STATUS__CMD_CRC_FAIL___M) >> MCI_STATUS__CMD_CRC_FAIL___S;
+			// command response received w/o error
+			cmd_response_end = (mci_status & MCI_STATUS__CMD_RESPONSE_END___M) >> MCI_STATUS__CMD_RESPONSE_END___S;
+			// if CPSM intr disabled ==> timeout enabled
+			if (!(cmd & MCI_CMD__INTERRUPT___M)) {
+				// command timed out flag is set
+				cmd_timeout = (mci_status & MCI_STATUS__CMD_TIMEOUT___M) >>	MCI_STATUS__CMD_TIMEOUT___S;
+			}
+		}
+
+		// clear 'CmdRespEnd' status bit
+		MmioWrite32(sdcn.base + MCI_CLEAR, MCI_CLEAR__CMD_RESP_END_CLT___M);
+
+		// Wait till CMD_RESP_END flag is cleared to handle slow 'mclks'
+		while ((MmioRead32(sdcn.base + MCI_STATUS) & MCI_STATUS__CMD_RESPONSE_END___M));
+
+		// Clear both just in case
+		MmioWrite32(sdcn.base + MCI_CLEAR, MCI_CLEAR__CMD_TIMOUT_CLR___M);
+		MmioWrite32(sdcn.base + MCI_CLEAR, MCI_CLEAR__CMD_CRC_FAIL_CLR___M);
+
+		// Read the contents of 4 response registers (irrespective of
+		// long/short response)
+		for(n = 0; n < 4; n++) {
+			response[n] = MmioRead32(sdcn.base + MCI_RESPn(n));
+		}
+		if ((cmd_response_end == 1)
+		|| ((cmd_crc_fail == 1) && (cmd_index == CMD5 || cmd_index == ACMD41 || cmd_index == CMD1)))
+		{
+			return(1);
+		} else
+		// Assuming argument (or RCA) value of 0x0 will be used for CMD5 and
+		// CMD55 before card identification/initialization
+		if ((cmd_index == CMD5  && arg == 0 && cmd_timeout == 1)
+		|| (cmd_index == CMD55 && arg == 0 && cmd_timeout == 1))
+		{
+			return(1);
+		} else {	
+			return(0);
+		}
+	} else /* No response is required */ {
+		// Wait for 'CmdSent' flag to be set in status register
+		while(!(MmioRead32(sdcn.base + MCI_STATUS) & MCI_STATUS__CMD_SENT___M));
+
+		// clear 'CmdSent' status bit
+		MmioWrite32(sdcn.base + MCI_CLEAR, MCI_CLEAR__CMD_SENT_CLR___M);
+
+		// Wait till CMD_SENT flag is cleared. To handle slow 'mclks'
+		while(MmioRead32(sdcn.base + MCI_STATUS) & MCI_STATUS__CMD_SENT___M);
+
+		return(1);
+	}
+}
+
+int card_identification_selection(UINT32 cid[], UINT16* rca, UINT8* num_of_io_func)
+{
+	UINT32 i;
+	UINT16 cmd;
+	UINT32 response[4] = {0};
+	UINT32 arg;
+	UINT32 hc_support = 0;
+
+	DEBUG((EFI_D_ERROR, "CMD0 - put the card in the idle state\n"));
+	cmd = CMD0 | MCI_CMD__ENABLE___M;
+	if (!mmc_send_cmd(cmd, 0x00000000, response))
+		return(0);
+
+	DEBUG((EFI_D_ERROR, "CMD8 - send interface condition\n"));
+	// CMD8 - send interface condition
+	// Attempt to init SD v2.0 features
+	// voltage range 2.7-3.6V, check pattern AA
+	arg = 0x000001AA;
+	cmd = CMD8 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	if (!mmc_send_cmd(cmd, arg, response))
+	{
+		hc_support = 0;          // no response, not high capacity
+		DEBUG((EFI_D_ERROR, "Not HC\n"));
+	}
+	else
+	{
+		hc_support = (1 << 30);  // HCS bit for ACMD41
+		DEBUG((EFI_D_ERROR, "HC\n"));
+	}
+	NanoSecondDelay(1000);
+	
+	// CMD55
+	// Send before any application specific command
+	// Use RCA address = 0 during initialization
+	cmd = CMD55 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	if (!mmc_send_cmd(cmd, 0x00000000, response))
+		return(0);
+
+	// ACMD41
+	// Reads OCR register contents
+	arg = 0x00FF8000 | hc_support;
+	cmd = ACMD41 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	if (!mmc_send_cmd(cmd, arg, response))
+		return(0);
+
+	// If stuck in an infinite loop after CMD55 or ACMD41 -
+	// the card might have gone into inactive state w/o accepting vdd range
+	// sent with ACMD41
+	// Loop till power up status (busy) bit is set
+	while (!(response[0] & 0x80000000))	{
+		// A short delay here after the ACMD41 will prevent the next
+		// command from failing with a CRC error when I-cache is enabled.
+		NanoSecondDelay(1000);
+
+		cmd = CMD55 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+		if (!mmc_send_cmd(cmd, 0x00000000, response))
+			return(0);
+
+		cmd = ACMD41 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+		if (!mmc_send_cmd(cmd, arg, response))
+			return(0);
+	}
+
+	// Check to see if this is a high capacity SD (SDHC) card.
+	if ((response[0] & hc_support) != 0)
+		high_capacity = 1;
+
+	// A short delay here after the ACMD41 will prevent the next
+	// command from failing with a CRC error when I-cache is enabled.
+	NanoSecondDelay(1000);
+
+	// CMD2
+	// Reads CID register contents - long response R2
+	cmd = CMD2 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M | MCI_CMD__LONGRSP___M;
+	if (!mmc_send_cmd(cmd, 0x00000000, response))
+		return(0);
+	for (i = 0; i < 4; i++)
+		cid[i] = response[i];
+
+	// CMD3
+	cmd = CMD3 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	if (!mmc_send_cmd(cmd, 0x00000000, response))
+		return(0);
+	*rca = response[0] >> 16;
+
+	return(1);
+}
+
+//static 
+int card_set_block_size(UINT32 size)
+{
+	UINT16 cmd;
+	UINT32 response[4];
+
+	cmd = CMD16 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	if (!mmc_send_cmd(cmd, size, response))
+		return(0);
+	else
+		return(1);
+}
+
+static int read_SCR_register(UINT16 rca)
+{
+	UINT16 cmd;
+	UINT32 response[4] = {0};
+	UINT32 mci_status;
+
+	MmioWrite32(sdcn.base + MCI_DATA_TIMER, RD_DATA_TIMEOUT);
+	MmioWrite32(sdcn.base + MCI_DATA_LENGTH, 8);  // size of SCR
+
+	// ZZZZ is the following step necessary?
+
+	// Set card block length to 8
+	if (!card_set_block_size(8))
+		return(0);
+
+	// Write data control register
+	MmioWrite32(sdcn.base + MCI_DATA_CTL, MCI_DATA_CTL__ENABLE___M | MCI_DATA_CTL__DIRECTION___M | (8 << MCI_DATA_CTL__BLOCKSIZE___S));
+
+	// CMD55   APP_CMD follows
+	cmd = CMD55 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	if (!mmc_send_cmd(cmd, (rca << 16), response))
+		return(0);
+
+	// ACMD51  SEND_SCR
+	cmd = ACMD51 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	if (!mmc_send_cmd(cmd, 0, response))
+		return(0);
+
+	do {
+		mci_status = MmioRead32(sdcn.base + MCI_STATUS);
+	} while ((mci_status & MCI_STATUS__RXDATA_AVLBL___M) == 0);
+
+	scr[0] = MmioRead32(sdcn.base + MCI_FIFO);
+	scr[0] = Byte_swap32(scr[0]);
+	scr[1] = MmioRead32(sdcn.base + MCI_FIFO);
+	scr[1] = Byte_swap32(scr[1]);
+	scr_valid = 1;
+
+	return(1);
+}
+
+static int card_transfer_init(UINT16 rca, UINT32 csd[], UINT32 cid[])
+{
+	UINT16 cmd, i;
+	UINT32 response[4] = {0};
+
+	// CMD9    SEND_CSD
+	cmd = CMD9 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M | MCI_CMD__LONGRSP___M;
+	if (!mmc_send_cmd(cmd, (rca << 16), response))
+		return(0);
+	for (i=0; i<4; i++)
+		csd[i] = response[i];
+
+	// CMD10   SEND_CID
+	cmd = CMD10 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M | MCI_CMD__LONGRSP___M;
+	if (!mmc_send_cmd(cmd, (rca << 16), response))
+		return(0);
+	for (i=0; i<4; i++)
+		cid[i] = response[i];
+
+	// CMD7    SELECT (RCA!=0)
+	cmd = CMD7 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	if (!mmc_send_cmd(cmd, (rca << 16), response))
+		return(0);
+
+	// Card is now in Transfer State
+
+	if (!read_SCR_register(rca))
+		return(0);
+
+    //4 bit mode
+	// CMD55   APP_CMD follows
+	cmd = CMD55 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	if (!mmc_send_cmd(cmd, (rca << 16), response))
+		return(0);
+
+	// ACMD6   SET_BUS_WIDTH
+	cmd = ACMD6 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	if (!mmc_send_cmd(cmd, 2, response)) // 4 bit bus
+		return(0);
+
+	// CMD13   SEND_STATUS
+	cmd = CMD13 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	if (!mmc_send_cmd(cmd, (rca << 16), response))
+      return(0);
+
+	return(1);
+}
+
+static int check_clear_read_status(void)
+{
+	UINT32 mci_status;
+	UINT8  data_block_end;
+
+	// Check status
+	do {
+		mci_status = MmioRead32(sdcn.base + MCI_STATUS);
+		data_block_end = (mci_status & MCI_STATUS__DATA_BLK_END___M) >> MCI_STATUS__DATA_BLK_END___S;
+		
+		//data_crc_fail
+		if ((mci_status & MCI_STATUS__DATA_CRC_FAIL___M) >> MCI_STATUS__DATA_CRC_FAIL___S)
+			return(0);
+			
+		//data_timeout
+		if ((mci_status & MCI_STATUS__DATA_TIMEOUT___M) >> MCI_STATUS__DATA_TIMEOUT___S)
+			return(0);
+			
+		//rx_overrun
+		if ((mci_status & MCI_STATUS__RX_OVERRUN___M) >> MCI_STATUS__RX_OVERRUN___S)
+			return(0);
+			
+		//start_bit_err
+		if ((mci_status & MCI_STATUS__START_BIT_ERR___M) >> MCI_STATUS__START_BIT_ERR___S)
+			return(0);
+	}while(!data_block_end);
+
+	// Clear
+	MmioWrite32(sdcn.base + MCI_CLEAR, MCI_CLEAR__DATA_BLK_END_CLR___M);
+
+	MmioWrite32(sdcn.base + MCI_CLEAR, MCI_CLEAR__DATA_CRC_FAIL_CLR___M | MCI_CLEAR__DATA_TIMEOUT_CLR___M | MCI_CLEAR__RX_OVERRUN_CLR___M | MCI_CLEAR__START_BIT_ERR_CLR___M);
+
+	while(!(MmioRead32(sdcn.base + MCI_STATUS) & MCI_STATUS__DATAEND___M));
+	MmioWrite32(sdcn.base + MCI_CLEAR, MCI_CLEAR__DATA_END_CLR___M);
+
+	while(MmioRead32(sdcn.base + MCI_STATUS) & MCI_STATUS__DATAEND___M);
+	MmioWrite32(sdcn.base + MCI_CLEAR, MCI_CLEAR__DATA_BLK_END_CLR___M);
+
+	return(1);
+}
+
+static int read_SD_status(UINT16 rca)
+{
+	UINT16 cmd;
+	UINT32 response[4] = {0};
+	UINT32 mci_status;
+	UINT32 data[16];
+	UINT32 i;
+
+	MmioWrite32(sdcn.base + MCI_DATA_TIMER, RD_DATA_TIMEOUT);
+	MmioWrite32(sdcn.base + MCI_DATA_LENGTH, 64);  // size of SD status
+
+	// Set card block length to 64
+	if (!card_set_block_size(64))
+		return(0);
+
+	// Write data control register
+	MmioWrite32(sdcn.base + MCI_DATA_CTL, MCI_DATA_CTL__ENABLE___M | MCI_DATA_CTL__DIRECTION___M | (64 << MCI_DATA_CTL__BLOCKSIZE___S));
+
+	// CMD55   APP_CMD follows
+	cmd = CMD55 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	if (!mmc_send_cmd(cmd, (rca << 16), response))
+		return(0);
+
+	// ACMD13  SD_STATUS
+	cmd = ACMD13 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	if (!mmc_send_cmd(cmd, 0, response))
+		return(0);
+
+	i = 0;
+	while(i < 16) {
+		mci_status = MmioRead32(sdcn.base + MCI_STATUS);
+
+		if ((mci_status & MCI_STATUS__RXDATA_AVLBL___M) != 0) {
+			data[i] =MmioRead32(sdcn.base + MCI_FIFO);
+			i++;
+		} else
+		if ((mci_status & MCI_STATUS__RXACTIVE___M) == 0) {
+			// Unexpected status on SD status read.
+			return(0);
+		}
+	}
+
+	if (!check_clear_read_status()) {
+		return(0);
+	}
+
+	// Byte swap the status dwords
+	for (i=0; i<16; i++) {
+		data[i] = Byte_swap32(data[i]);
+	}
+
+	return(1);
+}
+
+static int 
+switch_mode(UINT16 rca)
+{
+#define SWITCH_CHECK  (0 << 31)
+#define SWITCH_SET    (1 << 31)
+	UINT16 cmd;
+	UINT32 response[4] = {0};
+	UINT32 arg;
+	UINT32 data[16];     // 512 bits
+	UINT32 i;
+	UINT32 mci_status;
+
+	// Only cards that comply with SD Physical Layer Spec Version 1.1 or greater support
+	// CMD6. Need to check the spec level in the SCR register before sending CMD6.
+	if (scr_valid != 1)
+		return(0);
+
+	if (((scr[0] & 0x0F000000) >> 24) == 0)
+		return(0);
+
+	MmioWrite32(sdcn.base + MCI_DATA_TIMER, RD_DATA_TIMEOUT);
+	MmioWrite32(sdcn.base + MCI_DATA_LENGTH, 64);  // size of switch data
+
+	// Set card block length to 64 bytes
+	if (!card_set_block_size(64))
+		return(0);
+
+	// Write data control register
+	MmioWrite32(sdcn.base + MCI_DATA_CTL, MCI_DATA_CTL__ENABLE___M | MCI_DATA_CTL__DIRECTION___M | (64 << MCI_DATA_CTL__BLOCKSIZE___S));
+
+	// CMD6 Check Function
+	cmd = CMD6 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	arg = SWITCH_CHECK | 0x00FFFFF1;  // check if High-Speed is supported
+	if (!mmc_send_cmd(cmd, arg, response))
+		return(0);
+
+	i = 0;
+	while(i < 16) {
+		mci_status = MmioRead32(sdcn.base + MCI_STATUS);
+
+		if ((mci_status & MCI_STATUS__RXDATA_AVLBL___M) != 0) {
+			data[i] = MmioRead32(sdcn.base + MCI_FIFO);
+			i++;
+		} else
+		if ((mci_status & MCI_STATUS__RXACTIVE___M) == 0) {
+			// Unexpected status on SD status read.
+			return(0);
+		}
+	}
+
+	if (!check_clear_read_status())
+		return(0);
+
+	// Byte swap the status.
+	for (i=0; i<16; i++) {
+		data[i] = Byte_swap32(data[i]);
+	}
+
+	// Check to see if High-Speed mode is supported.
+	// Look at bit 1 of the Function Group 1 information field.
+	// This is bit 401 of the 512 byte switch status.
+	if ((data[3] & 0x00020000) == 0)
+		return(0);
+
+	// Check to see if we can switch to function 1 in group 1.
+	// This is in bits 379:376 of the 512 byte switch status.
+	if ((data[4] & 0x0F000000) != 0x01000000)
+		return(0);
+
+	// At this point it is safe to change to high-speed mode.
+
+	// Write data control register
+	MmioWrite32(sdcn.base + MCI_DATA_CTL, MCI_DATA_CTL__ENABLE___M | MCI_DATA_CTL__DIRECTION___M | (64 << MCI_DATA_CTL__BLOCKSIZE___S));
+
+	// CMD6 Set Function
+	cmd = CMD6 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	arg = SWITCH_SET | 0x00FFFFF1;  // Set function 1 to High-Speed
+	if (!mmc_send_cmd(cmd, arg, response))
+		return(0);
+
+	i = 0;
+	while(i < 16) {
+		mci_status = MmioRead32(sdcn.base + MCI_STATUS);
+
+		if ((mci_status & MCI_STATUS__RXDATA_AVLBL___M) != 0) {
+			data[i] = MmioRead32(sdcn.base + MCI_FIFO);
+			i++;
+		} else
+		if ((mci_status & MCI_STATUS__RXACTIVE___M) == 0) {
+			// Unexpected status on SD status read.
+			return(0);
+		}
+	}
+
+	if (!check_clear_read_status())
+		return(0);
+
+	// Byte swap the status.
+	for (i=0; i<16; i++) {
+		data[i] = Byte_swap32(data[i]);
+	}
+
+	// Check to see if there was a successful switch to high speed mode.
+	// This is in bits 379:376 of the 512 byte switch status.
+	if ((data[4] & 0x0F000000) != 0x01000000)
+		return(0);
+
+	return(1);
+}
+
+UINTN
+SdCardInit()
+{
+    UINT32 cid[4] = {0};
+    UINT32 csd[4] = {0};
+    UINT16 rca;
+    UINT8  dummy;
+    UINT32 buffer[128];
+    UINT32 temp32;
+
+    // SD Init
+    if (!SDCn_init(SDC_INSTANCE)) {
+		DEBUG((EFI_D_ERROR,"SD - error initializing (SDCn_init)\n"));
+		
+		return EFI_D_ERROR;
+    }
+	DEBUG((EFI_D_ERROR,"Controller inited\n"));
+
+    // Run card ID sequence
+    if (!card_identification_selection(cid, &rca, &dummy)) {
+		DEBUG((EFI_D_ERROR,"SD - error initializing (card_identification_selection)\n"));
+       
+		return EFI_D_ERROR;
+    }
+
+    // Change SD clock configuration, set PWRSAVE and FLOW_ENA
+    MmioWrite32(sdcn.base + MCI_CLK, MmioRead32(sdcn.base + MCI_CLK) |	MCI_CLK__PWRSAVE___M | MCI_CLK__FLOW_ENA___M);
+
+    if (!card_transfer_init(rca, csd, cid)) {
+		DEBUG((EFI_D_ERROR,"SD - error initializing (card_transfer_init)\n"));
+		return EFI_D_ERROR;
+    }
+
+    // Card is now in four bit mode, do the same with the clock
+    temp32 = MmioRead32(sdcn.base + MCI_CLK);
+    temp32 &= ~MCI_CLK__WIDEBUS___M;
+    MmioWrite32(sdcn.base + MCI_CLK, temp32 | (MCI_CLK__WIDEBUS__4_BIT_MODE << MCI_CLK__WIDEBUS___S));
+
+    if (!read_SD_status(rca)) {
+		DEBUG((EFI_D_ERROR,"SD - error reading SD status\n\r"));
+		return EFI_D_ERROR;
+    }
+	
+    // The card is now in data transfer mode, standby state.
+    // Increase MCLK to 25MHz
+    SD_MCLK_set(MCLK_25MHz);
+
+    // Put card in high-speed mode and increase the SD MCLK if supported.
+    if (switch_mode(rca) == 1) {
+       NanoSecondDelay(1000);
+       // Increase MCLK to 48MHz
+       SD_MCLK_set(MCLK_48MHz);
+       /* Card is in high speed mode, use feedback clock. */
+       temp32 = MmioRead32(sdcn.base + MCI_CLK);
+       temp32 &= ~(MCI_CLK__SELECT_IN___M);
+       temp32 |= (MCI_CLK__SELECT_IN__USING_FEEDBACK_CLOCK << MCI_CLK__SELECT_IN___S);
+       MmioWrite32(sdcn.base + MCI_CLK, temp32);
+       NanoSecondDelay(1000);
+    }
+
+    if (!card_set_block_size(BLOCK_SIZE)) {
+		DEBUG((EFI_D_ERROR, "SD - Error setting block size\n\r"));
+		return EFI_D_ERROR;
+    }
+
+    // Valid SD card found
+	return 0;
+}
+
+static int read_a_block(UINT32 block_number, UINT32 read_buffer[])
+{
+	UINT16 cmd, byte_count;
+	UINT32 mci_status, response[4];
+	UINT32 address;
+
+	if (high_capacity == 0)
+		address = block_number * BLOCK_SIZE;
+	else
+		address = block_number;
+
+	// Set timeout and data length
+	MmioWrite32(sdcn.base + MCI_DATA_TIMER, RD_DATA_TIMEOUT);
+	MmioWrite32(sdcn.base + MCI_DATA_LENGTH, BLOCK_SIZE);
+
+	// Write data control register
+	MmioWrite32(sdcn.base + MCI_DATA_CTL, MCI_DATA_CTL__ENABLE___M | MCI_DATA_CTL__DIRECTION___M | (BLOCK_SIZE << MCI_DATA_CTL__BLOCKSIZE___S));
+
+	// Send READ_SINGLE_BLOCK command
+	cmd = CMD17 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
+	if (!mmc_send_cmd(cmd, address, response))
+		return(0);
+
+	// Read the block
+	byte_count = 0;
+	while (byte_count < BLOCK_SIZE)	{
+		mci_status = MmioRead32(sdcn.base + MCI_STATUS);
+		if ((mci_status & MCI_STATUS__RXDATA_AVLBL___M) != 0) {
+			*read_buffer = MmioRead32(sdcn.base + MCI_FIFO);
+			read_buffer++;
+			byte_count += 4;
+		} else
+		if ((mci_status & MCI_STATUS__RXACTIVE___M) == 0) {
+			//Unexpected status on data read.
+			return(0);
+		}
+	}
+
+	if (!check_clear_read_status())
+		return(0);
+
+	return(1);
+}
+
+UINTN
+mmc_bread(UINT32 start, UINT32 blkcnt, void *dst)
+{
+	int err;
+	UINT32 cur, blocks_todo = blkcnt;
+
+	do {
+		cur = 1;
+		if (!read_a_block(start, dst))
+		{
+			DEBUG((EFI_D_ERROR, "%s: Failed to read blocks\n", __func__));
+			return 0;
+		}
+		blocks_todo -= cur;
+		start += cur;
+		dst += cur * 512;
+	} 
+	while (blocks_todo > 0);
+
+	return blkcnt;
+}
+
+/* lk func end */
 
 EFI_BLOCK_IO_MEDIA gMMCHSMedia = 
 {
@@ -307,479 +1021,6 @@ static unsigned mmc_sdc_base[] =
 	MSM_SDC4_BASE 
 };
 
-*
- * Initialize the specified SD card controller.
- */
-static int SDCn_init(uint32_t instance)
-{
-	// Initialize SD structure based on the controller instance.
-	sdcn.instance = instance;
-	switch(instance) {
-		case 1:
-			sdcn.base 				= SDC1_BASE;
-			sdcn.ns_addr 			= SDC1_NS_REG;
-			sdcn.md_addr 			= SDC1_MD_REG;
-			sdcn.row_reset_mask 	= ROW_RESET__SDC1___M;
-			sdcn.glbl_clk_ena_mask	= GLBL_CLK_ENA__SDC1_H_CLK_ENA___M;
-			sdcn.adm_crci_num 		= ADM_CRCI_SDC1;
-			break;
-		case 2:
-			sdcn.base 				= SDC2_BASE;
-			sdcn.ns_addr 			= SDC2_NS_REG;
-			sdcn.md_addr 			= SDC2_MD_REG;
-			sdcn.row_reset_mask 	= ROW_RESET__SDC2___M;
-			sdcn.glbl_clk_ena_mask 	= GLBL_CLK_ENA__SDC2_H_CLK_ENA___M;
-			sdcn.adm_crci_num 		= ADM_CRCI_SDC2;
-			break;
-		case 3:
-			sdcn.base 				= SDC3_BASE;
-			sdcn.ns_addr 			= SDC3_NS_REG;
-			sdcn.md_addr 			= SDC3_MD_REG;
-			sdcn.row_reset_mask 	= ROW_RESET__SDC3___M;
-			sdcn.glbl_clk_ena_mask 	= GLBL_CLK_ENA__SDC3_H_CLK_ENA___M;
-			sdcn.adm_crci_num 		= ADM_CRCI_SDC3;
-			break;
-		case 4:
-			sdcn.base 				= SDC4_BASE;
-			sdcn.ns_addr		 	= SDC4_NS_REG;
-			sdcn.md_addr 			= SDC4_MD_REG;
-			sdcn.row_reset_mask 	= ROW_RESET__SDC4___M;
-			sdcn.glbl_clk_ena_mask 	= GLBL_CLK_ENA__SDC4_H_CLK_ENA___M;
-			sdcn.adm_crci_num		= ADM_CRCI_SDC4;
-			break;
-		default:
-			return(0); // Error: incorrect instance number
-   }
-
-	// Set the appropriate bit in GLBL_CLK_ENA to start the HCLK
-	// Save the initial value of the bit for restoring later
-	sdcn.glbl_clk_ena_initial = (sdcn.glbl_clk_ena_mask & readl(GLBL_CLK_ENA));
-	//printf("BEFORE:: GLBL_CLK_ENA=0x%08x\n",readl(GLBL_CLK_ENA));
-	//printf("sdcn.glbl_clk_ena_initial = %d\n", sdcn.glbl_clk_ena_initial);
-	if (sdcn.glbl_clk_ena_initial == 0)
-		writel(readl(GLBL_CLK_ENA) | sdcn.glbl_clk_ena_mask, GLBL_CLK_ENA);
-
-	//printf("AFTER_ENABLE:: GLBL_CLK_ENA=0x%08x\n",readl(GLBL_CLK_ENA));
-
-	// Set SD MCLK to 400KHz for card detection
-	SD_MCLK_set(MCLK_400KHz);
-
-//#ifdef USE_DM
-	// Remember the initial value for restore
-	sdcn.adm_ch8_rslt_conf_initial = readl(ADM_REG_CH8_RSLT_CONF);
-//#endif
-
-	// Configure GPIOs using proc_comm
-	sdcard_gpio_config(sdcn.instance);
-	// Clear all status bits
-	writel(0x07FFFFFF, sdcn.base + MCI_CLEAR);
-
-	// Disable all interrupts sources
-	writel(0x0, sdcn.base + MCI_INT_MASK0);
-	writel(0x0, sdcn.base + MCI_INT_MASK1);
-
-	// Power control to the card, enable MCICLK with power save mode
-	// disabled, otherwise the initialization clock cycles will be
-	// shut off and the card will not initialize.
-	writel(MCI_POWER__CONTROL__POWERON, sdcn.base + MCI_POWER);
-	writel((MCI_CLK__SELECT_IN__ON_THE_FALLING_EDGE_OF_MCICLOCK << MCI_CLK__SELECT_IN___S) |MCI_CLK__ENABLE___M,
-			sdcn.base + MCI_CLK);
-
-	// Delay
-	udelay(1000);
-
-	return(1);
-}
-
-static int mmc_send_cmd(uint16_t cmd, uint32_t arg, uint32_t response[])
-{
-	uint8_t cmd_timeout = 0, cmd_crc_fail = 0, cmd_response_end = 0, n;
-	uint8_t cmd_index = cmd & MCI_CMD__CMD_INDEX___M;
-	uint32_t mci_status;
-
-	// Program command argument before programming command register
-	writel(arg, sdcn.base + MCI_ARGUMENT);
-
-	// Program command index and command control bits
-	writel(cmd, sdcn.base + MCI_CMD);
-
-	// Check response if enabled
-	if (cmd & MCI_CMD__RESPONSE___M) {
-      // This condition has to be there because CmdCrcFail flag
-      // sometimes gets set before CmdRespEnd gets set
-      // Wait till one of the CMD flags is set
-		while(!(cmd_crc_fail || cmd_timeout || cmd_response_end ||
-              ((cmd_index == CMD5 || cmd_index == ACMD41 || cmd_index == CMD1) && cmd_crc_fail)))
-		{
-			mci_status = readl(sdcn.base + MCI_STATUS);
-			// command crc failed if flag is set
-			cmd_crc_fail = (mci_status & MCI_STATUS__CMD_CRC_FAIL___M) >> MCI_STATUS__CMD_CRC_FAIL___S;
-			// command response received w/o error
-			cmd_response_end = (mci_status & MCI_STATUS__CMD_RESPONSE_END___M) >> MCI_STATUS__CMD_RESPONSE_END___S;
-			// if CPSM intr disabled ==> timeout enabled
-			if (!(cmd & MCI_CMD__INTERRUPT___M)) {
-				// command timed out flag is set
-				cmd_timeout = (mci_status & MCI_STATUS__CMD_TIMEOUT___M) >>	MCI_STATUS__CMD_TIMEOUT___S;
-			}
-		}
-
-		// clear 'CmdRespEnd' status bit
-		writel(MCI_CLEAR__CMD_RESP_END_CLT___M, sdcn.base + MCI_CLEAR);
-
-		// Wait till CMD_RESP_END flag is cleared to handle slow 'mclks'
-		while ((readl(sdcn.base + MCI_STATUS) & MCI_STATUS__CMD_RESPONSE_END___M));
-
-		// Clear both just in case
-		writel(MCI_CLEAR__CMD_TIMOUT_CLR___M, sdcn.base + MCI_CLEAR);
-		writel(MCI_CLEAR__CMD_CRC_FAIL_CLR___M, sdcn.base + MCI_CLEAR);
-
-		// Read the contents of 4 response registers (irrespective of
-		// long/short response)
-		for(n = 0; n < 4; n++) {
-			response[n] = readl(sdcn.base + MCI_RESPn(n));
-		}
-		if ((cmd_response_end == 1)
-		|| ((cmd_crc_fail == 1) && (cmd_index == CMD5 || cmd_index == ACMD41 || cmd_index == CMD1)))
-		{
-			return(1);
-		} else
-		// Assuming argument (or RCA) value of 0x0 will be used for CMD5 and
-		// CMD55 before card identification/initialization
-		if ((cmd_index == CMD5  && arg == 0 && cmd_timeout == 1)
-		|| (cmd_index == CMD55 && arg == 0 && cmd_timeout == 1))
-		{
-			return(1);
-		} else {	
-			return(0);
-		}
-	} else /* No response is required */ {
-		// Wait for 'CmdSent' flag to be set in status register
-		while(!(readl(sdcn.base + MCI_STATUS) & MCI_STATUS__CMD_SENT___M));
-
-		// clear 'CmdSent' status bit
-		writel(MCI_CLEAR__CMD_SENT_CLR___M, sdcn.base + MCI_CLEAR);
-
-		// Wait till CMD_SENT flag is cleared. To handle slow 'mclks'
-		while(readl(sdcn.base + MCI_STATUS) & MCI_STATUS__CMD_SENT___M);
-
-		return(1);
-	}
-}
-
-int card_identification_selection(uint32_t cid[], uint16_t* rca, uint8_t* num_of_io_func)
-{
-	uint32_t i;
-	uint16_t cmd;
-	uint32_t response[4] = {0};
-	uint32_t arg;
-	uint32_t hc_support = 0;
-
-	DEBUG((EFI_D_ERROR, "CMD0 - put the card in the idle state\n"));
-	cmd = CMD0 | MCI_CMD__ENABLE___M;
-	if (!mmc_send_cmd(cmd, 0x00000000, response))
-		return(0);
-
-	DEBUG((EFI_D_ERROR, "CMD8 - send interface condition\n"));
-	// CMD8 - send interface condition
-	// Attempt to init SD v2.0 features
-	// voltage range 2.7-3.6V, check pattern AA
-	arg = 0x000001AA;
-	cmd = CMD8 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
-	if (!mmc_send_cmd(cmd, arg, response))
-	{
-		hc_support = 0;          // no response, not high capacity
-		DEBUG((EFI_D_ERROR, "Not HC\n"));
-	}
-	else
-	{
-		hc_support = (1 << 30);  // HCS bit for ACMD41
-		DEBUG((EFI_D_ERROR, "HC\n"));
-	}
-	udelay(1000);
-	
-	// CMD55
-	// Send before any application specific command
-	// Use RCA address = 0 during initialization
-	cmd = CMD55 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
-	if (!mmc_send_cmd(cmd, 0x00000000, response))
-		return(0);
-
-	// ACMD41
-	// Reads OCR register contents
-	arg = 0x00FF8000 | hc_support;
-	cmd = ACMD41 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
-	if (!mmc_send_cmd(cmd, arg, response))
-		return(0);
-
-	// If stuck in an infinite loop after CMD55 or ACMD41 -
-	// the card might have gone into inactive state w/o accepting vdd range
-	// sent with ACMD41
-	// Loop till power up status (busy) bit is set
-	while (!(response[0] & 0x80000000))	{
-		// A short delay here after the ACMD41 will prevent the next
-		// command from failing with a CRC error when I-cache is enabled.
-		udelay(1000);
-
-		cmd = CMD55 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
-		if (!mmc_send_cmd(cmd, 0x00000000, response))
-			return(0);
-
-		cmd = ACMD41 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
-		if (!mmc_send_cmd(cmd, arg, response))
-			return(0);
-	}
-
-	// Check to see if this is a high capacity SD (SDHC) card.
-	if ((response[0] & hc_support) != 0)
-		high_capacity = 1;
-
-	// A short delay here after the ACMD41 will prevent the next
-	// command from failing with a CRC error when I-cache is enabled.
-	udelay(1000);
-
-	// CMD2
-	// Reads CID register contents - long response R2
-	cmd = CMD2 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M | MCI_CMD__LONGRSP___M;
-	if (!mmc_send_cmd(cmd, 0x00000000, response))
-		return(0);
-	for (i = 0; i < 4; i++)
-		cid[i] = response[i];
-
-	// CMD3
-	cmd = CMD3 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
-	if (!mmc_send_cmd(cmd, 0x00000000, response))
-		return(0);
-	*rca = response[0] >> 16;
-
-	return(1);
-}
-
-static int card_transfer_init(uint16_t rca, uint32_t csd[], uint32_t cid[])
-{
-	uint16_t cmd, i;
-	uint32_t response[4] = {0};
-
-	// CMD9    SEND_CSD
-	cmd = CMD9 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M | MCI_CMD__LONGRSP___M;
-	if (!mmc_send_cmd(cmd, (rca << 16), response))
-		return(0);
-	for (i=0; i<4; i++)
-		csd[i] = response[i];
-
-	// CMD10   SEND_CID
-	cmd = CMD10 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M | MCI_CMD__LONGRSP___M;
-	if (!mmc_send_cmd(cmd, (rca << 16), response))
-		return(0);
-	for (i=0; i<4; i++)
-		cid[i] = response[i];
-
-	// CMD7    SELECT (RCA!=0)
-	cmd = CMD7 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
-	if (!mmc_send_cmd(cmd, (rca << 16), response))
-		return(0);
-
-	// Card is now in Transfer State
-
-	if (!read_SCR_register(rca))
-		return(0);
-
-    //4 bit mode
-	// CMD55   APP_CMD follows
-	cmd = CMD55 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
-	if (!mmc_send_cmd(cmd, (rca << 16), response))
-		return(0);
-
-	// ACMD6   SET_BUS_WIDTH
-	cmd = ACMD6 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
-	if (!mmc_send_cmd(cmd, 2, response)) // 4 bit bus
-		return(0);
-
-	// CMD13   SEND_STATUS
-	cmd = CMD13 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
-	if (!mmc_send_cmd(cmd, (rca << 16), response))
-      return(0);
-
-	return(1);
-}
-
-static int card_set_block_size(uint32_t size)
-{
-	uint16_t cmd;
-	uint32_t response[4];
-
-	cmd = CMD16 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
-	if (!mmc_send_cmd(cmd, size, response))
-		return(0);
-	else
-		return(1);
-}
-
-static int check_clear_read_status(void)
-{
-	uint32_t mci_status;
-	uint8_t  data_block_end;
-
-	// Check status
-	do {
-		mci_status = readl(sdcn.base + MCI_STATUS);
-		data_block_end = (mci_status & MCI_STATUS__DATA_BLK_END___M) >> MCI_STATUS__DATA_BLK_END___S;
-		
-		//data_crc_fail
-		if ((mci_status & MCI_STATUS__DATA_CRC_FAIL___M) >> MCI_STATUS__DATA_CRC_FAIL___S)
-			return(0);
-			
-		//data_timeout
-		if ((mci_status & MCI_STATUS__DATA_TIMEOUT___M) >> MCI_STATUS__DATA_TIMEOUT___S)
-			return(0);
-			
-		//rx_overrun
-		if ((mci_status & MCI_STATUS__RX_OVERRUN___M) >> MCI_STATUS__RX_OVERRUN___S)
-			return(0);
-			
-		//start_bit_err
-		if ((mci_status & MCI_STATUS__START_BIT_ERR___M) >> MCI_STATUS__START_BIT_ERR___S)
-			return(0);
-	}while(!data_block_end);
-
-	// Clear
-	writel(MCI_CLEAR__DATA_BLK_END_CLR___M, sdcn.base + MCI_CLEAR);
-
-	writel(MCI_CLEAR__DATA_CRC_FAIL_CLR___M | MCI_CLEAR__DATA_TIMEOUT_CLR___M | MCI_CLEAR__RX_OVERRUN_CLR___M | MCI_CLEAR__START_BIT_ERR_CLR___M,
-			sdcn.base + MCI_CLEAR);
-
-	while(!(readl(sdcn.base + MCI_STATUS) & MCI_STATUS__DATAEND___M));
-	writel(MCI_CLEAR__DATA_END_CLR___M, sdcn.base + MCI_CLEAR);
-
-	while(readl(sdcn.base + MCI_STATUS) & MCI_STATUS__DATAEND___M);
-	writel(MCI_CLEAR__DATA_BLK_END_CLR___M, sdcn.base + MCI_CLEAR);
-
-	return(1);
-}
-
-static int read_SD_status(uint16_t rca)
-{
-	uint16_t cmd;
-	uint32_t response[4] = {0};
-	uint32_t mci_status;
-	uint32_t data[16];
-	uint32_t i;
-
-	writel(RD_DATA_TIMEOUT, sdcn.base + MCI_DATA_TIMER);
-	writel(64, sdcn.base + MCI_DATA_LENGTH);  // size of SD status
-
-	// Set card block length to 64
-	if (!card_set_block_size(64))
-		return(0);
-
-	// Write data control register
-	writel(MCI_DATA_CTL__ENABLE___M | MCI_DATA_CTL__DIRECTION___M | (64 << MCI_DATA_CTL__BLOCKSIZE___S),
-			sdcn.base + MCI_DATA_CTL);
-
-	// CMD55   APP_CMD follows
-	cmd = CMD55 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
-	if (!mmc_send_cmd(cmd, (rca << 16), response))
-		return(0);
-
-	// ACMD13  SD_STATUS
-	cmd = ACMD13 | MCI_CMD__ENABLE___M | MCI_CMD__RESPONSE___M;
-	if (!mmc_send_cmd(cmd, 0, response))
-		return(0);
-
-	i = 0;
-	while(i < 16) {
-		mci_status = readl(sdcn.base + MCI_STATUS);
-
-		if ((mci_status & MCI_STATUS__RXDATA_AVLBL___M) != 0) {
-			data[i] =readl(sdcn.base + MCI_FIFO);
-			i++;
-		} else
-		if ((mci_status & MCI_STATUS__RXACTIVE___M) == 0) {
-			// Unexpected status on SD status read.
-			return(0);
-		}
-	}
-
-	if (!check_clear_read_status()) {
-		return(0);
-	}
-
-	// Byte swap the status dwords
-	for (i=0; i<16; i++) {
-		data[i] = Byte_swap32(data[i]);
-	}
-
-	return(1);
-}
-
-int mmc_legacy_init()
-{
-    uint32_t cid[4] = {0};
-    uint32_t csd[4] = {0};
-    uint16_t rca;
-    uint8_t  dummy;
-    uint32_t buffer[128];
-    uint32_t temp32;
-
-    // SD Init
-    if (!SDCn_init(SDC_INSTANCE)) {
-		DEBUG((EFI_D_ERROR,"SD - error initializing (SDCn_init)\n"));
-		
-		return EFI_D_ERROR;
-    }
-	DEBUG((EFI_D_ERROR,"Controller inited\n"));
-
-    // Run card ID sequence
-    if (!card_identification_selection(cid, &rca, &dummy)) {
-		DEBUG((EFI_D_ERROR,"SD - error initializing (card_identification_selection)\n"));
-       
-		return EFI_D_ERROR;
-    }
-
-    // Change SD clock configuration, set PWRSAVE and FLOW_ENA
-    writel(readl(sdcn.base + MCI_CLK) |	MCI_CLK__PWRSAVE___M | MCI_CLK__FLOW_ENA___M,
-			sdcn.base + MCI_CLK);
-
-    if (!card_transfer_init(rca, csd, cid)) {
-		DEBUG((EFI_D_ERROR,"SD - error initializing (card_transfer_init)\n"));
-		return EFI_D_ERROR;
-    }
-
-    // Card is now in four bit mode, do the same with the clock
-    temp32 = readl(sdcn.base + MCI_CLK);
-    temp32 &= ~MCI_CLK__WIDEBUS___M;
-    writel(temp32 | (MCI_CLK__WIDEBUS__4_BIT_MODE << MCI_CLK__WIDEBUS___S), sdcn.base + MCI_CLK);
-
-    if (!read_SD_status(rca)) {
-		DEBUG((EFI_D_ERROR,"SD - error reading SD status\n\r"));
-		return EFI_D_ERROR;
-    }
-	
-    // The card is now in data transfer mode, standby state.
-    // Increase MCLK to 25MHz
-    SD_MCLK_set(MCLK_25MHz);
-
-    // Put card in high-speed mode and increase the SD MCLK if supported.
-    if (switch_mode(rca) == 1) {
-       udelay(1000);
-       // Increase MCLK to 48MHz
-       SD_MCLK_set(MCLK_48MHz);
-       /* Card is in high speed mode, use feedback clock. */
-       temp32 = readl(sdcn.base + MCI_CLK);
-       temp32 &= ~(MCI_CLK__SELECT_IN___M);
-       temp32 |= (MCI_CLK__SELECT_IN__USING_FEEDBACK_CLOCK << MCI_CLK__SELECT_IN___S);
-       writel(temp32, sdcn.base + MCI_CLK);
-       udelay(1000);
-    }
-
-    if (!card_set_block_size(BLOCK_SIZE)) {
-		DEBUG((EFI_D_ERROR, "SD - Error setting block size\n\r"));
-		return EFI_D_ERROR;
-    }
-
-    // Valid SD card found
-	return 0;
-}
-
 EFI_STATUS
 EFIAPI
 SdCardInitialize(
@@ -800,6 +1041,7 @@ SdCardInitialize(
     {
         // Enable SD
         DEBUG((EFI_D_ERROR, "SD Card inserted!\n"));
+        SdCardInit();
     }
     else {
         // Defer installing protocol until card is found
