@@ -1072,14 +1072,6 @@ EFI_BLOCK_IO_PROTOCOL gBlockIo = {
 	MMCHSFlushBlocks                   // FlushBlocks
 };
 
-static unsigned mmc_sdc_base[] =
-{ 
-	MSM_SDC1_BASE, 
-	MSM_SDC2_BASE, 
-	MSM_SDC3_BASE, 
-	MSM_SDC4_BASE 
-};
-
 EFI_STATUS
 EFIAPI
 SdCardInitialize(
@@ -1105,6 +1097,7 @@ SdCardInitialize(
         UINT8 BlkDump[512];
 		ZeroMem(BlkDump, 512);
 		BOOLEAN FoundMbr = FALSE;
+
 		for (UINTN i = 0; i <= MIN(gMMCHSMedia.LastBlock, 50); i++)
 		{
             int blk = mmc_bread(i, 1, &BlkDump);
@@ -1112,7 +1105,7 @@ SdCardInitialize(
             {
                 if (BlkDump[510] == 0x55 && BlkDump[511] == 0xAA)
                 {
-                    DEBUG((EFI_D_ERROR, "MBR found at %d \n", i));//INFO
+                    DEBUG((EFI_D_INFO, "MBR found at %d \n", i));
                     FoundMbr = TRUE;
                     break;
                 }
@@ -1134,10 +1127,10 @@ SdCardInitialize(
 			);
     }
     else {
-        // Defer installing protocol until card is found
+        // TODO: Defer installing protocol until card is found
         DEBUG((EFI_D_ERROR, "SD Card NOT inserted!\n"));
-        for (;;) {};
-        // return EFI_DEVICE_ERROR;
+        //for (;;) {};
+        return EFI_DEVICE_ERROR;
     }
 
 	return Status;
