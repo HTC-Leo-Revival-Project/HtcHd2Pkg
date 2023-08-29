@@ -127,7 +127,7 @@ static int SDCn_init(UINT32 instance)
 	// Configure GPIOs using proc_comm
 	//sdcard_gpio_config(sdcn.instance); (use if pcom doesn't work)
     pcom_sdcard_gpio_config(instance);
-    
+
 	// Clear all status bits
 	MmioWrite32(sdcn.base + MCI_CLEAR, 0x07FFFFFF);
 
@@ -910,21 +910,21 @@ MMCHSReadBlocks(
 	if (BufferSize % BlockSize != 0) 
     {
 		DEBUG((EFI_D_ERROR, "MMCHSReadBlocks: BAD buffer!!!\n"));
-    	mdelay(5000);
+    	MicroSecondDelay(5000);
         return EFI_BAD_BUFFER_SIZE;
     }
 
 	if (Buffer == NULL) 
     {
 		DEBUG((EFI_D_ERROR, "MMCHSReadBlocks: Invalid parameter!!!\n"));
-    	mdelay(5000);
+    	MicroSecondDelay(5000);
         return EFI_INVALID_PARAMETER;
     }
 
 	if (BufferSize == 0) 
     {
 		DEBUG((EFI_D_ERROR, "MMCHSReadBlocks: BufferSize = 0\n"));
-    	mdelay(5000);
+    	MicroSecondDelay(5000);
         return EFI_SUCCESS;
     }
 
@@ -937,7 +937,7 @@ MMCHSReadBlocks(
     else
     {
         DEBUG((EFI_D_ERROR, "MMCHSReadBlocks: Read error!\n"));
-        mdelay(5000);
+        MicroSecondDelay(5000);
         return EFI_DEVICE_ERROR;
     }
     
@@ -1042,11 +1042,48 @@ SdCardInitialize(
         // Enable SD
         DEBUG((EFI_D_ERROR, "SD Card inserted!\n"));
         SdCardInit();
+
+        //gMMCHSMedia.LastBlock = (UINT32) mmc_dev.lba;
+        gMMCHSMedia.BlockSize = 512;//mmc_dev.blksz;
+
+        UINT8 BlkDump[512];
+		ZeroMem(BlkDump, 512);
+		BOOLEAN FoundMbr = FALSE;
+		//for (UINTN i = 0; i <= MIN(gMMCHSMedia.LastBlock, 50); i++)
+        for (UINTN i = 0; i <= 50; i++)
+		{
+            int blk = mmc_bread(i, 1, &BlkDump);
+            if (blk)
+            {
+                if (BlkDump[510] == 0x55 && BlkDump[511] == 0xAA)
+                {
+                    DEBUG((EFI_D_ERROR, "MBR found at %d \n", i));//INFO
+                    FoundMbr = TRUE;
+                    //CpuDeadLoop();
+                    break;
+                }
+                DEBUG((EFI_D_INFO, "MBR not found at %d \n", i));
+            }
+		}    
+        if (!FoundMbr)
+        {
+            DEBUG((EFI_D_ERROR, "(Protective) MBR not found \n"));
+            CpuDeadLoop();
+        }
+
+		//Publish BlockIO.
+		Status = gBS->InstallMultipleProtocolInterfaces(
+			&ImageHandle,
+			&gEfiBlockIoProtocolGuid, &gBlockIo,
+			&gEfiDevicePathProtocolGuid, &gMmcHsDevicePath,
+			NULL
+			);
     }
     else {
         // Defer installing protocol until card is found
         DEBUG((EFI_D_ERROR, "SD Card NOT inserted!\n"));
         for (;;) {};
+        // return EFI_DEVICE_ERROR;
     }
 
 	return Status;
