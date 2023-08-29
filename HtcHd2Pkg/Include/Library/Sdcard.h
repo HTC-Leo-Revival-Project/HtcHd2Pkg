@@ -388,4 +388,18 @@ typedef struct sd_parms {
    UINT32 adm_ch8_rslt_conf_initial; // Initial value of HI0_CH8_RSLT_CONF_SD3                                  
 }sd_parms_t;
 
+#define UNSTUFF_BITS(resp,start,size)					\
+	({								\
+		const int __size = size;				\
+		const UINT32 __mask = (__size < 32 ? 1 << __size : 0) - 1;	\
+		const INT32 __off = 3 - ((start) / 32);			\
+		const INT32 __shft = (start) & 31;			\
+		UINT32 __res;						\
+									\
+		__res = resp[__off] >> __shft;				\
+		if (__size + __shft > 32)				\
+			__res |= resp[__off-1] << ((32 - __shft) % 32);	\
+		__res & __mask;						\
+	})
+
 #endif /* __MMC_H */

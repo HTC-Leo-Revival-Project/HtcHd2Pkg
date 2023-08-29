@@ -52,6 +52,7 @@ UINT32 scr[2];
 
 /* Function prototype */
 static void mmc_decode_csd(UINT32 * resp);
+static void mmc_decode_cid(UINT32 * resp);
 
 /*
  *  Set SD MCLK speed (NOTE: Using pcom)
@@ -687,6 +688,7 @@ SdCardInit()
 
     // Valid SD card found
     mmc_decode_csd(csd);
+    mmc_decode_cid(cid);
 	return 0;
 }
 
@@ -797,20 +799,6 @@ MMCHS_DEVICE_PATH gMmcHsDevicePath =
 	}
 };
 
-#define UNSTUFF_BITS(resp,start,size)					\
-	({								\
-		const int __size = size;				\
-		const UINT32 __mask = (__size < 32 ? 1 << __size : 0) - 1;	\
-		const UINT32 __off = 3 - ((start) / 32);			\
-		const UINT32 __shft = (start) & 31;			\
-		UINT32 __res;						\
-									\
-		__res = resp[__off] >> __shft;				\
-		if (__size + __shft > 32)				\
-			__res |= resp[__off-1] << ((32 - __shft) % 32);	\
-		__res & __mask;						\
-	})
-
 /*
  * Given a 128-bit response, decode to our card CSD structure.
  */
@@ -847,6 +835,25 @@ static void mmc_decode_csd(UINT32 * resp)
 			gMMCHSMedia.LastBlock,
 			gMMCHSMedia.BlockSize,
 			SizeInMB));
+}
+
+/*
+ * Given the decoded CSD structure, decode the raw CID to our CID structure.
+ */
+static void mmc_decode_cid(UINT32 * resp)
+{
+	/*
+	 * SD doesn't currently have a version field so we will
+	 * have to assume we can parse this.
+	 */
+	DEBUG((EFI_D_ERROR, "Man %02x OEM %c%c \"%c%c%c%c%c\" Date %02u/%04u\n",
+			UNSTUFF_BITS(resp, 120, 8), UNSTUFF_BITS(resp, 112, 8),
+			UNSTUFF_BITS(resp, 104, 8), UNSTUFF_BITS(resp, 96, 8),
+			UNSTUFF_BITS(resp, 88, 8), UNSTUFF_BITS(resp, 80, 8),
+			UNSTUFF_BITS(resp, 72, 8), UNSTUFF_BITS(resp, 64, 8),
+			UNSTUFF_BITS(resp, 8, 4), UNSTUFF_BITS(resp, 12, 8) + 2000));
+    DEBUG((EFI_D_ERROR, "%d.%d\n", UNSTUFF_BITS(resp, 60, 4), UNSTUFF_BITS(resp, 56, 4) ));
+	DEBUG((EFI_D_ERROR, "%u\n", UNSTUFF_BITS(resp, 24, 32) ));
 }
 
 /**
@@ -1107,7 +1114,6 @@ SdCardInitialize(
                 {
                     DEBUG((EFI_D_ERROR, "MBR found at %d \n", i));//INFO
                     FoundMbr = TRUE;
-                    CpuDeadLoop();
                     break;
                 }
                 DEBUG((EFI_D_INFO, "MBR not found at %d \n", i));
