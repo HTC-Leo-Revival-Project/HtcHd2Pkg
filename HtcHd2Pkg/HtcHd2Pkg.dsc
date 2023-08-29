@@ -188,7 +188,7 @@
   # SoC Drivers
   HtcHd2Pkg/Drivers/ClockDxe/ClockDxe.inf
   HtcHd2Pkg/Drivers/GpioDxe/GpioDxe.inf
-  HtcHd2Pkg/Drivers/SdCardDxe/SdCardDxe.inf
+  HtcHd2Pkg/GplDrivers/SdCardDxe/SdCardDxe.inf
 
   #
   # FAT filesystem + GPT/MBR partitioning

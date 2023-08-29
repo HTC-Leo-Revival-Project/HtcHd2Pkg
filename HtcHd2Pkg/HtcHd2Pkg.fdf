@@ -95,7 +95,7 @@ APRIORI DXE {
   INF MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
   INF MdeModulePkg/Universal/SecurityStubDxe/SecurityStubDxe.inf
   INF EmbeddedPkg/MetronomeDxe/MetronomeDxe.inf
-  
+
   #
   # FAT filesystem + GPT/MBR partitioning
   #
@@ -155,7 +155,7 @@ APRIORI DXE {
   # SoC Drivers
   INF HtcHd2Pkg/Drivers/ClockDxe/ClockDxe.inf
   INF HtcHd2Pkg/Drivers/GpioDxe/GpioDxe.inf
-  INF HtcHd2Pkg/Drivers/SdCardDxe/SdCardDxe.inf
+  INF HtcHd2Pkg/GplDrivers/SdCardDxe/SdCardDxe.inf
 
   #
   # FAT filesystem + GPT/MBR partitioning
