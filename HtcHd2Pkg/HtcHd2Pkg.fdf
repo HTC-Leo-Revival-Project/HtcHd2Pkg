@@ -186,6 +186,7 @@ APRIORI DXE {
   INF MdeModulePkg/Universal/SetupBrowserDxe/SetupBrowserDxe.inf
   INF MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
   INF MdeModulePkg/Application/UiApp/UiApp.inf
+  INF HtcHd2Pkg/Drivers/LogoDxe/LogoDxe.inf
 
 [FV.FVMAIN_COMPACT]
 FvAlignment        = 8

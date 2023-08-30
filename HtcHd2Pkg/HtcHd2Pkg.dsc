@@ -57,6 +57,9 @@
   # SimpleFbDxe
   FrameBufferBltLib|HtcHd2Pkg/Library/FrameBufferBltLib/FrameBufferBltLib.inf
 
+  #Logo
+  
+
   # Little kernel Libraries
   MsmPcomLib|HtcHd2Pkg/Library/MsmPcomLib/MsmPcomLib.inf
   MsmPcomClientLib|HtcHd2Pkg/Library/MsmPcomClientLib/MsmPcomClientLib.inf
@@ -171,6 +174,9 @@
   MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
 
   MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
+
+  #Logo
+  HtcHd2Pkg/Drivers/LogoDxe/LogoDxe.inf
 
   #
   # GPIO
