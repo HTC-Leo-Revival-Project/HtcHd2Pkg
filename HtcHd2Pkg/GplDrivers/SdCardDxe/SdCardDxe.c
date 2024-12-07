@@ -41,7 +41,7 @@
 #include <Library/Gpio.h>
 #include <Library/Sdcard.h>
 #include <Chipset/iomap.h>
-#include <Chipset/Reg.h>
+#include <Chipset/reg.h>
 #include <Chipset/gpio.h>
 
 #include <Library/Adm.h>
