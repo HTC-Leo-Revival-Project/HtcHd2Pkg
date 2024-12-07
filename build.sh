@@ -8,7 +8,7 @@ export WORKSPACE=$PWD/workspace
 
 NUM_CPUS=$((`getconf _NPROCESSORS_ONLN` + 2))
 # not actually GCC5
-GCC5_ARM_PREFIX=arm-linux-gnueabihf- build -n $NUM_CPUS -a ARM -t GCC5 -p HtcHd2Pkg/HtcHd2Pkg.dsc -b DEBUG
+GCC5_ARM_PREFIX=arm-linux-gnueabi- build -n $NUM_CPUS -a ARM -t GCC5 -p HtcHd2Pkg/HtcHd2Pkg.dsc -b DEBUG
 
 chmod +x build_boot_shim.sh
 ./build_boot_shim.sh
