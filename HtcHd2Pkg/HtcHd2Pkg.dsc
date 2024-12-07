@@ -177,7 +177,7 @@
   MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
 
   #Logo
-  HtcHd2Pkg/Drivers/LogoDxe/LogoDxe.inf
+  # HtcHd2Pkg/Drivers/LogoDxe/LogoDxe.inf
 
   #
   # GPIO
