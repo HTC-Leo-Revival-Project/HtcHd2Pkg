@@ -1,7 +1,7 @@
 
 
 ARCH              = arm
-TARGET            = arm-none-eabi
+TARGET            = arm-linux-gnueabihf
 CROSS_COMPILE     = $(TARGET)-
 CC                = $(CROSS_COMPILE)gcc
 OBJCOPY           = $(CROSS_COMPILE)objcopy
