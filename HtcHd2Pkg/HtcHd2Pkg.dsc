@@ -133,7 +133,10 @@
   #
   # PEI Phase modules
   #
-  ArmPlatformPkg/PeilessSec/PeilessSec.inf
+  ArmPlatformPkg/PeilessSec/PeilessSec.inf {
+     <LibraryClasses>
+      NULL|MdeModulePkg/Library/LzmaCustomDecompressLib/LzmaCustomDecompressLib.inf
+   }
 
   #
   # DXE
