@@ -1,9 +1,5 @@
 # HtcHd2Pkg CI build on VSTS
 
-#trigger:
-#  branches:
-#    include:
-#    - main
 trigger:
 - main
 
@@ -20,7 +16,7 @@ steps:
     architecture: 'x64'
   displayName: Install correct Python
 
-- script:  sudo apt -y install build-essential uuid-dev iasl git nasm python3-distutils crossbuild-essential-armel skales gcc-arm-linux-gnueabi gcc-arm-linux-gnueabihf mkbootimg clang llvm lld 
+- script:  sudo apt -y install build-essential uuid-dev iasl git nasm python3-distutils crossbuild-essential-armel skales gcc-arm-linux-gnueabi mkbootimg clang llvm lld 
   displayName: 'Install VSTS dependencies'
 
 - script: sudo ln -sfn $(pwd) ../HtcHd2Pkg
