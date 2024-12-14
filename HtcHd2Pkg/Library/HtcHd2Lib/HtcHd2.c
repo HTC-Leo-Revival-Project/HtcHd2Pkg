@@ -10,6 +10,7 @@
 #include <Library/DebugLib.h>
 #include <Library/IoLib.h>
 #include <Library/PcdLib.h>
+#include <Library/FrameBufferConfigLib.h>
 
 #include <Ppi/ArmMpCoreInfo.h>
 
@@ -75,6 +76,11 @@ ArmPlatformInitialize (
   /* enable cycle counter */
   en = (1<<31);
   __asm__ volatile("mcr	p15, 0, %0, c9, c12, 1" :: "r" (en));
+
+  FrameBufferConfigLibConfigurePixelFormat(
+    FixedPcdGet32(PcdMipiFrameBufferPixelBpp),
+    FixedPcdGet32(PcdMipiFrameBufferWidth)
+  );
 
   return RETURN_SUCCESS;
 }

@@ -36,7 +36,7 @@
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferAddress|0x2a00000|UINT32|0x0000a400
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferWidth|480|UINT32|0x0000a401
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferHeight|800|UINT32|0x0000a402
-  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferPixelBpp|16|UINT32|0x0000a403
+  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferPixelBpp|32|UINT32|0x0000a403
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferVisibleWidth|480|UINT32|0x0000a404
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferVisibleHeight|800|UINT32|0x0000a405
 

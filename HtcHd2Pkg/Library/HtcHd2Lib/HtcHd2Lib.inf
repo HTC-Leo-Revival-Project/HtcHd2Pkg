@@ -26,6 +26,7 @@
   IoLib
   MemoryAllocationLib
   SerialPortLib
+  FrameBufferConfigLib
 
 [Sources.common]
   HtcHd2.c

@@ -57,6 +57,7 @@
 
   # SimpleFbDxe
   FrameBufferBltLib|HtcHd2Pkg/Library/FrameBufferBltLib/FrameBufferBltLib.inf
+  FrameBufferConfigLib|HtcHd2Pkg/Library/FrameBufferConfigLib/FrameBufferConfigLib.inf
 
   #Logo
   
