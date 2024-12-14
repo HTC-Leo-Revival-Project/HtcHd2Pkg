@@ -179,6 +179,7 @@
   MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
 
   MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
+  MdeModulePkg/Universal/SmbiosDxe/SmbiosDxe.inf
 
   #Logo
   # HtcHd2Pkg/Drivers/LogoDxe/LogoDxe.inf
@@ -200,6 +201,13 @@
   HtcHd2Pkg/Drivers/ClockDxe/ClockDxe.inf
   HtcHd2Pkg/Drivers/GpioDxe/GpioDxe.inf
   HtcHd2Pkg/GplDrivers/SdCardDxe/SdCardDxe.inf
+
+  # ACPI Support
+  MdeModulePkg/Universal/Acpi/AcpiTableDxe/AcpiTableDxe.inf
+  MdeModulePkg/Universal/Acpi/AcpiPlatformDxe/AcpiPlatformDxe.inf
+
+  HtcHd2Pkg/AcpiTables/AcpiTables.inf
+  HtcHd2Pkg/Drivers/PlatformSmbiosDxe/PlatformSmbiosDxe.inf
 
   #
   # FAT filesystem + GPT/MBR partitioning
