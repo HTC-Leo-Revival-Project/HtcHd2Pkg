@@ -28,9 +28,8 @@
   # Dbg2.aslc
   Dbg2.dsl
   Fadt.aslc
-  Madt.asl
+  # Madt.asl
   Facs.asl
-  Gtdt.aslc
 
 [BuildOptions.ARM]
   GCC:*_*_*_CC_FLAGS = -Wno-missing-braces
