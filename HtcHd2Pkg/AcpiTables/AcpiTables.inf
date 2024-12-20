@@ -25,10 +25,9 @@
 [Sources]
   Dsdt/DSDT.asl
   Csrt.aslc
-  # Dbg2.aslc
-  Dbg2.dsl
+  Dbg2.aslc
   Fadt.aslc
-  # Madt.asl
+  # Madt.asl shouldn't be needed since no GIC?
   Facs.asl
 
 [BuildOptions.ARM]
@@ -44,11 +43,3 @@
 
 [FixedPcd]
   gArmPlatformTokenSpaceGuid.PcdCoreCount
-  gArmTokenSpaceGuid.PcdGicDistributorBase
-  gArmTokenSpaceGuid.PcdGicInterruptInterfaceBase
-  # giMXPlatformTokenSpaceGuid.PcdKdUartInstance
-
-  gArmTokenSpaceGuid.PcdArmArchTimerVirtIntrNum
-  gArmTokenSpaceGuid.PcdArmArchTimerHypIntrNum
-  gArmTokenSpaceGuid.PcdArmArchTimerSecIntrNum
-  gArmTokenSpaceGuid.PcdArmArchTimerIntrNum

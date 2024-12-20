@@ -12,9 +12,9 @@
 *  WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
 *
 */
-#include "Dsdt-Common.h"
+//#include "Dsdt-Common.h"
 
-DefinitionBlock ("DSDT.aml", "DSDT", 5, "MSFT", "EDK2", 1)
+DefinitionBlock ("DSDT.aml", "DSDT", 1, "QC8250", "EDK2", 1)
 {
   Scope (\_SB_)
   {
