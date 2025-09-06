@@ -156,6 +156,8 @@ APRIORI DXE {
   INF HtcHd2Pkg/Drivers/ClockDxe/ClockDxe.inf
   INF HtcHd2Pkg/Drivers/GpioDxe/GpioDxe.inf
   INF HtcHd2Pkg/GplDrivers/SdCardDxe/SdCardDxe.inf
+  INF HtcHd2Pkg/Drivers/GenericKeypadDeviceDxe/GenericKeypadDeviceDxe.inf
+  INF HtcHd2Pkg/Drivers/KeypadDxe/KeypadDxe.inf
 
   #
   # FAT filesystem + GPT/MBR partitioning

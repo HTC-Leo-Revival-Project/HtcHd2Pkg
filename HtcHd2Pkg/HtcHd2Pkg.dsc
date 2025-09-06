@@ -63,10 +63,11 @@
 
   #Logo
   
-
-  # Little kernel Libraries
+  # SoC Drivers
   MsmPcomLib|HtcHd2Pkg/Library/MsmPcomLib/MsmPcomLib.inf
   MsmPcomClientLib|HtcHd2Pkg/Library/MsmPcomClientLib/MsmPcomClientLib.inf
+  KeypadDeviceHelperLib|HtcHd2Pkg/Library/KeypadDeviceHelperLib/KeypadDeviceHelperLib.inf
+  KeypadDeviceImplLib|HtcHd2Pkg/Library/KeypadDeviceImplLib/KeypadDeviceImplLib.inf
 
 [LibraryClasses.common.SEC]
   PrePiLib|EmbeddedPkg/Library/PrePiLib/PrePiLib.inf
@@ -213,6 +214,8 @@
   HtcHd2Pkg/Drivers/ClockDxe/ClockDxe.inf
   HtcHd2Pkg/Drivers/GpioDxe/GpioDxe.inf
   HtcHd2Pkg/GplDrivers/SdCardDxe/SdCardDxe.inf
+  HtcHd2Pkg/Drivers/GenericKeypadDeviceDxe/GenericKeypadDeviceDxe.inf
+  HtcHd2Pkg/Drivers/KeypadDxe/KeypadDxe.inf
 
   # ACPI Support
   MdeModulePkg/Universal/Acpi/AcpiTableDxe/AcpiTableDxe.inf
