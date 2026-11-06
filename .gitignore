@@ -1,5 +1,6 @@
 workspace/*
 ImageResources/*.bin
+ImageResources/*.nbh
 ImageResources/*.img
 ImageResources/Tools/*.nb
 ImageResources/Tools/*.nbh

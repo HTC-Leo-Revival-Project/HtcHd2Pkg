@@ -1,7 +1,7 @@
 /*++
 Copyright (c) 2015  Microsoft Corporation
 Module Name:    CSRT.aslc
-Abstract:    RPi2 Core System Resource Table
+Abstract:    Adapted from RPi2 Core System Resource Table // removed dma controller for now
 Author:    Sergey Rusakov serusako 19-Feb-2015
 Environment:  UEFI ACPI 5.0
 Revision History:
@@ -9,30 +9,26 @@ Revision History:
 
 #include "Platform.h"
 
-#define DMA_MAX_REQ_LINES 32
-
 #pragma pack(push, 1)
 
-//----------------------------------------------------------------------------
-// CSRT table structure based on RPi2 platform
-//----------------------------------------------------------------------------
+//----------------------------------------
+// CSRT table structure for HD2 platform
+//----------------------------------------
 typedef struct
 {
 // Standard ACPI Header
     EFI_ACPI_DESCRIPTION_HEADER CsrtHeader;
 
-// Timer resource group
+// Timer resource group (GPT)
     EFI_ACPI_5_0_CSRT_RESOURCE_GROUP_HEADER TimerResourceGroup;
 
 // Interrupt controller resource group
     EFI_ACPI_5_0_CSRT_RESOURCE_GROUP_HEADER InterruptControllerResourceGroup;
 
 // DMA Resource Group
-  //  RG_DMA DmaResourceGroup;
+//    RG_DMA DmaResourceGroup;
 
 } EFI_ACPI_5_0_CSRT_TABLE;
-
-
 
 EFI_ACPI_5_0_CSRT_TABLE Csrt = 
 {
@@ -41,22 +37,22 @@ EFI_ACPI_5_0_CSRT_TABLE Csrt =
     //------------------------------------------------------------------------
     {
         EFI_ACPI_5_0_CORE_SYSTEM_RESOURCE_TABLE_SIGNATURE,    // Signature "CSRT"
-        sizeof(EFI_ACPI_DESCRIPTION_HEADER) + sizeof(EFI_ACPI_5_0_CSRT_RESOURCE_GROUP_HEADER) + sizeof(EFI_ACPI_5_0_CSRT_RESOURCE_GROUP_HEADER), //+ sizeof(RG_DMA), was sizeof(EFI_ACPI_5_0_CSRT_TABLE),    // Length
+        sizeof(EFI_ACPI_DESCRIPTION_HEADER) + sizeof(EFI_ACPI_5_0_CSRT_RESOURCE_GROUP_HEADER) + sizeof(EFI_ACPI_5_0_CSRT_RESOURCE_GROUP_HEADER),// + sizeof(RG_DMA), // was sizeof(EFI_ACPI_5_0_CSRT_TABLE),    // Length
         EFI_ACPI_5_0_CSRT_REVISION,         // Revision
         0x00,                           // Checksum calculated at runtime.
         EFI_ACPI_OEM_ID,                // OEMID is a 6 bytes long field "QC8250"
-        EFI_ACPI_OEM_TABLE_ID,          // OEM table identification(8 bytes long) "RPI2EDK2"
+        EFI_ACPI_OEM_TABLE_ID,          // OEM table identification(8 bytes long) "QCOM8250"
         EFI_ACPI_OEM_REVISION,          // OEM revision number.
-        EFI_ACPI_CREATOR_ID,            // ASL compiler vendor ID.
+        EFI_ACPI_CREATOR_ID,            // ASL compiler vendor ID "QCOM".
         EFI_ACPI_CREATOR_REVISION       // ASL compiler revision number.
     },
 
     //------------------------------------------------------------------------
-    // Timer Resource Group -- halexttimer.dll
+    // Timer Resource Group -- halextgpt.dll
     //------------------------------------------------------------------------
     {
             sizeof(EFI_ACPI_5_0_CSRT_RESOURCE_GROUP_HEADER), // Resource Group Length
-            SIGNATURE_32('A','R','M','.'),                   // VendorId
+            SIGNATURE_32('Q','C','O','M'),                   // VendorId
             0,                              // SubvendorId
             1,                              // DeviceId 1
             0,                              // SubdeviceId
@@ -70,9 +66,9 @@ EFI_ACPI_5_0_CSRT_TABLE Csrt =
     //------------------------------------------------------------------------
     {
             sizeof(EFI_ACPI_5_0_CSRT_RESOURCE_GROUP_HEADER), // Resource Group Length
-            SIGNATURE_32('B','R','C','M'),                   // VendorId
+            SIGNATURE_32('Q','C','O','M'),                   // VendorId
             0,                              // SubvendorId
-            0x270A,                         // DeviceId 0x270A
+            0x8250,                         // DeviceId 0x2709
             0,                              // SubdeviceId
             0,                              // Revision
             0,                              // Reserved

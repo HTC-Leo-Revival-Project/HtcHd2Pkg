@@ -1,5 +1,5 @@
 /*
-* iMX6 ULL DSDT
+* HTC HD2 DSDT
 *
 *  Copyright (c) 2018 Microsoft Corporation. All rights reserved.
 *
@@ -12,12 +12,20 @@
 *  WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
 *
 */
-//#include "Dsdt-Common.h"
 
-DefinitionBlock ("DSDT.aml", "DSDT", 1, "QC8250", "EDK2", 1)
+DefinitionBlock ("DSDT.aml", "DSDT", 5, "QCOM", "EDK2", 1)
 {
   Scope (\_SB_)
   {
-    include("Dsdt-Platform.asl")
+    Device (CPU0)
+    {
+      Name (_HID, "ACPI0007")
+      Name (_UID, 0x0)
+
+      Method (_STA) {
+        Return (0xf)
+      }
+    }
+    include("Dsdt-SD.asl")
   } // \_SB_
 }
