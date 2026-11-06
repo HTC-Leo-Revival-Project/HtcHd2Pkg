@@ -22,7 +22,6 @@
     ldr Reg, =Data
 
 
-GCC_ASM_IMPORT (ArmDeInitialize)
 GCC_ASM_IMPORT (CEntryPoint)
 GCC_ASM_EXPORT (_ModuleEntryPoint)
 GCC_ASM_IMPORT (ArmEnableInstructionCache)
