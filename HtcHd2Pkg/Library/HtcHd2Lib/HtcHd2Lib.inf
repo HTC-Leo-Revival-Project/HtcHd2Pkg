@@ -40,7 +40,3 @@
   gArmTokenSpaceGuid.PcdSystemMemorySize
   gArmTokenSpaceGuid.PcdFdBaseAddress
   gArmTokenSpaceGuid.PcdFdSize
-  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferAddress
-  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferWidth
-  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferHeight
-  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferPixelBpp

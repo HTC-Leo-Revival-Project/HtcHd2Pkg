@@ -40,6 +40,15 @@
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferVisibleWidth|480|UINT32|0x0000a404
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferVisibleHeight|800|UINT32|0x0000a405
 
+  # Stack
+  gArmPlatformTokenSpaceGuid.PcdSystemMemoryUefiRegionSize|0x08000000|UINT32|0x00000036 #0x00800000
+  gArmPlatformTokenSpaceGuid.PcdCPUCorePrimaryStackSize|0x10000|UINT32|0x00000038
+  gArmPlatformTokenSpaceGuid.PcdCPUCoreSecondaryStackSize|0x10000|UINT32|0x00000039
+
+  # Memory allocation
+  gHtcHd2TokenSpaceGuid.PcdUefiMemPoolBase|0x11800000|UINT64|0x00000a106
+  gHtcHd2TokenSpaceGuid.PcdUefiMemPoolSize|0x03300000|UINT32|0x00000a107 #0x03300000
+
   # GPT Timer
   gHtcHd2TokenSpaceGuid.PcdMsmGptBase|0xAC100000|UINT32|0x0000a406
   gHtcHd2TokenSpaceGuid.PcdMsmGptMatchValOffset|0x0000|UINT32|0x0000a407
