@@ -18,7 +18,6 @@ WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
 #include <Uefi.h>
 #include <Protocol/SimpleTextOut.h>
 #include <Protocol/GraphicsOutput.h>
-#include <Protocol/UgaDraw.h>
 #include <Protocol/DevicePath.h>
 #include <Library/DebugLib.h>
 #include <Library/UefiDriverEntryPoint.h>
@@ -429,8 +428,7 @@ GraphicsConsoleConOutEnableCursor (
   Test to see if Graphics Console could be supported on the Controller.
 
   Graphics Console could be supported if Graphics Output Protocol or UGA Draw
-  Protocol exists on the Controller. (UGA Draw Protocol could be skipped
-  if PcdUgaConsumeSupport is set to FALSE.)
+  Protocol exists on the Controller.
 
   @param  This                Protocol instance pointer.
   @param  Controller          Handle of device to test.
@@ -453,7 +451,6 @@ GraphicsConsoleControllerDriverSupported (
 /**
   Start this driver on Controller by opening Graphics Output protocol or 
   UGA Draw protocol, and installing Simple Text Out protocol on Controller.
-  (UGA Draw protocol could be skipped if PcdUgaConsumeSupport is set to FALSE.)
   
   @param  This                 Protocol instance pointer.
   @param  Controller           Handle of device to bind driver to
@@ -475,7 +472,6 @@ GraphicsConsoleControllerDriverStart (
 /**
   Stop this driver on Controller by removing Simple Text Out protocol 
   and closing the Graphics Output Protocol or UGA Draw protocol on Controller.
-  (UGA Draw protocol could be skipped if PcdUgaConsumeSupport is set to FALSE.)
   
 
   @param  This              Protocol instance pointer.
