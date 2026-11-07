@@ -18,10 +18,24 @@ mkbootimg --kernel ImageResources/Tools/lk.bin --base 0x11800000 --kernel_offset
 # NBH creation
 if [ ! -f ImageResources/Tools/nbgen ]; then
 	gcc -std=c99 ImageResources/Tools/nbgen.c -o ImageResources/Tools/nbgen
+	if [ $? -ne 0 ]
+	then
+		echo "Failed to build nbgen" 1>&2
+		return 1
+	fi
+fi
+# We're using a prebuild yang binary for now, since the compiled version doesn't seem to produce a valid NBH for Leo
+if [ ! -f ImageResources/Tools/yang ]; then
+	gcc ImageResources/Tools/yang_src/nbh.c ImageResources/Tools/yang_src/nbhextract.c ImageResources/Tools/yang_src/yang.c -o ImageResources/Tools/yangbin
+	if [ $? -ne 0 ]
+	then
+		echo "Failed to build yang" 1>&2
+		return 1
+	fi
 fi
 
 cd ImageResources/Tools
 ./nbgen os.nb
-./yang -F ../LEOIMG.nbh -f logo.nb,os.nb -t 0x600,0x400 -s 64 -d PB8110000 -c 11111111 -v EDK2 -l WWE
+./yangbin -F ../LEOIMG.nbh -f logo.nb,os.nb -t 0x600,0x400 -s 64 -d PB8110000 -c 11111111 -v EDK2 -l WWE
 cd ../../
 
