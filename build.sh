@@ -1,10 +1,55 @@
 #!/bin/bash
 # based on the instructions from edk2-platform
 set -e
-rm -rf ImageResources/*.img ImageResources/Tools/*.bin BootShim/*.bin
+
+PATCH1_APPLIED=0
+PATCH2_APPLIED=0
+
+function _patch_edk() {
+	echo "Patching EDK2 Source"
+
+	file="../edk2/BaseTools/Source/C/GenFw/Elf32Convert.c"
+	# Check if R_ARM_PC13 already exists
+	if ! grep -q "case R_ARM_PC13:" "${file}"
+	then
+		# Insert after R_ARM_REL32
+		sed -i '/case R_ARM_REL32:/a\        case R_ARM_PC13:' "${file}"
+		echo "Inserted 'case R_ARM_PC13:' after 'case R_ARM_REL32:'."
+		PATCH1_APPLIED=1
+	else
+		echo "'case R_ARM_PC13:' already exists. No changes made."
+	fi
+
+
+	file="../edk2/MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/UnicodeCollationEng.c"
+	# Use sed to replace only if the "Status;" version exists
+	if grep -q "EFI_STATUS  Status;" "${file}"
+	then
+		sed -i 's/EFI_STATUS  Status;/EFI_STATUS  Status = EFI_SUCCESS;/' "${file}"
+		echo "Replaced 'EFI_STATUS  Status;' with 'EFI_STATUS  Status = EFI_SUCCESS;'"
+		PATCH2_APPLIED=1
+	else
+		echo "Pattern not found, no changes made."
+	fi
+
+	if [ ${PATCH1_APPLIED} -eq 1 ] && [ ${PATCH2_APPLIED} -eq 1 ]
+	then
+		echo "Rebuilding BaseTools"
+		make clean -C ../edk2/BaseTools
+		make -C ../edk2/BaseTools -j$(nproc)
+	fi
+}
+
+rm -rf ImageResources/*.img \
+	ImageResources/Tools/*.bin \
+	ImageResources/Tools/*.nbh \
+	BootShim/*.bin
+
 export PACKAGES_PATH=$PWD/../edk2:$PWD/../edk2-platforms:$PWD
 export WORKSPACE=$PWD/workspace
 . ../edk2/edksetup.sh
+
+_patch_edk
 
 NUM_CPUS=$((`getconf _NPROCESSORS_ONLN` + 2))
 build -n $NUM_CPUS -a ARM -t CLANGDWARF -p HtcHd2Pkg/HtcHd2Pkg.dsc -b DEBUG
