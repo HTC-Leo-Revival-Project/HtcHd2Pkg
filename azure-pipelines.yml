@@ -47,13 +47,13 @@ steps:
   displayName: Build uefi
 
 - task: PublishBuildArtifacts@1
-  displayName: 'Publish Htc Leo UEFI kernel'
-  inputs: 
-    pathtoPublish: /home/vsts/work/1/HtcHd2Pkg/ImageResources/uefi.img
-    artifactName: Htc Leo UEFI kernel
-
-- task: PublishBuildArtifacts@1
   displayName: 'Publish Htc Leo UEFI NBH'
   inputs: 
     pathtoPublish: /home/vsts/work/1/HtcHd2Pkg/ImageResources/LEOIMG.nbh
     artifactName: Htc Leo UEFI NBH
+
+#- task: PublishBuildArtifacts@1
+#  displayName: 'Publish Htc Leo UEFI kernel'
+#  inputs: 
+#    pathtoPublish: /home/vsts/work/1/HtcHd2Pkg/ImageResources/uefi.img
+#    artifactName: Htc Leo UEFI kernel
