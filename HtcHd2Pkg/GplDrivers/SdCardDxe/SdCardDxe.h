@@ -59,43 +59,14 @@
  *
  */
 
-#define CONFIG_MMC
-#define CONFIG_DOS_PARTITION
-#define CONFIG_GENERIC_MMC_MULTI_BLOCK_READ
-
-//#define USE_PROC_COMM
-#define USE_DM
-#define USE_HIGH_SPEED_MODE
-#define USE_4_BIT_BUS_MODE
+// Choose the SD controller to use. SDC1, 2, 3, or 4.
+#define SDC_INSTANCE        FixedPcdGet32(PcdSdCardInstance)
+#define USE_DM              FixedPcdGetBool(PcdSdCardUseDataMover)
+#define USE_PROC_COMM       FixedPcdGetBool(PcdSdCardUseProcComm)
 
 #define BLOCK_SIZE      512
 #define SDCC_FIFO_SIZE  64
 #define ROWS_PER_BLOCK  (BLOCK_SIZE / SDCC_FIFO_SIZE)
-
-#define BUS_WIDTH_1     0
-#define BUS_WIDTH_4     2
-#define BUS_WIDTH_8     3
-
-#define R1_ILLEGAL_COMMAND			(1 << 22)
-#define R1_APP_CMD					(1 << 5)
-
-#define MMC_RSP_PRESENT (1 << 0)
-#define MMC_RSP_136     (1 << 1) /* 136 bit response */
-#define MMC_RSP_CRC     (1 << 2) /* expect valid crc */
-#define MMC_RSP_BUSY    (1 << 3) /* card may send busy */
-#define MMC_RSP_OPCODE  (1 << 4) /* response contains opcode */
-#define MMC_RSP_NONE    (0)
-#define MMC_RSP_R1      (MMC_RSP_PRESENT|MMC_RSP_CRC|MMC_RSP_OPCODE)
-#define MMC_RSP_R1b		(MMC_RSP_PRESENT|MMC_RSP_CRC|MMC_RSP_OPCODE|MMC_RSP_BUSY)
-#define MMC_RSP_R2      (MMC_RSP_PRESENT|MMC_RSP_136|MMC_RSP_CRC)
-#define MMC_RSP_R3      (MMC_RSP_PRESENT)
-#define MMC_RSP_R4      (MMC_RSP_PRESENT)
-#define MMC_RSP_R5      (MMC_RSP_PRESENT|MMC_RSP_CRC|MMC_RSP_OPCODE)
-#define MMC_RSP_R6      (MMC_RSP_PRESENT|MMC_RSP_CRC|MMC_RSP_OPCODE)
-#define MMC_RSP_R7      (MMC_RSP_PRESENT|MMC_RSP_CRC|MMC_RSP_OPCODE)
-
-#define MMC_DATA_READ		1
-#define MMC_DATA_WRITE		2
 
 // HCLK_FREQ is only used to set timeout values.  This is not critical,
 // as higher HCLK_FREQ will simply create a larger timeout count.

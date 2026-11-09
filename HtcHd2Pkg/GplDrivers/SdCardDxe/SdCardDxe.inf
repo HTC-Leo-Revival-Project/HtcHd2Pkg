@@ -72,6 +72,8 @@
 [FixedPcd]
   gHtcHd2TokenSpaceGuid.PcdSdCardInstance
   gHtcHd2TokenSpaceGuid.PcdSdCardGpioStatus
+  gHtcHd2TokenSpaceGuid.PcdSdCardUseDataMover
+  gHtcHd2TokenSpaceGuid.PcdSdCardUseProcComm
 
 [depex]
  gEmbeddedGpioProtocolGuid

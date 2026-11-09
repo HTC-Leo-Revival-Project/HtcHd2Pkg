@@ -56,7 +56,7 @@ int scr_valid = 0;
 UINT32 scr[2];
 
 // Choose the SD controller to use. SDC1, 2, 3, or 4.
-#define SDC_INSTANCE  FixedPcdGet32(PcdSdCardInstance)
+//#define SDC_INSTANCE  FixedPcdGet32(PcdSdCardInstance)
 
 /* Function prototype */
 static void mmc_decode_csd(UINT32 * resp);
