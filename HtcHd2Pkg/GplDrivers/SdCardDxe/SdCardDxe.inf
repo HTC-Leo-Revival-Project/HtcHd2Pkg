@@ -69,8 +69,8 @@
   gEfiDevicePathProtocolGuid
   gEmbeddedGpioProtocolGuid
 
-[Pcd]
-
+[FixedPcd]
+  gHtcHd2TokenSpaceGuid.PcdSdCardGpioStatus
 
 [depex]
  gEmbeddedGpioProtocolGuid

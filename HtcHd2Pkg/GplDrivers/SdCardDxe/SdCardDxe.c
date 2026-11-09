@@ -1090,37 +1090,13 @@ SdCardInitialize(
     Status = gBS->LocateProtocol (&gEmbeddedGpioProtocolGuid, NULL, (VOID **)&gGpio);
     ASSERT_EFI_ERROR (Status);
 
-	Status = gGpio->Get(gGpio, HTCLEO_GPIO_SD_STATUS, &IsSdPresent);
+	Status = gGpio->Get(gGpio, FixedPcdGet32(PcdSdCardGpioStatus), &IsSdPresent);
 
     if (!IsSdPresent)
     {
         // Enable SD
         DEBUG((EFI_D_ERROR, "SD Card inserted!\n"));
         SdCardInit();
-
-        UINT8 BlkDump[512];
-		ZeroMem(BlkDump, 512);
-		BOOLEAN FoundMbr = FALSE;
-
-		for (UINTN i = 0; i <= MIN(gMMCHSMedia.LastBlock, 50); i++)
-		{
-            int blk = mmc_bread(i, 1, &BlkDump);
-            if (blk)
-            {
-                if (BlkDump[510] == 0x55 && BlkDump[511] == 0xAA)
-                {
-                    DEBUG((EFI_D_INFO, "MBR found at %d \n", i));
-                    FoundMbr = TRUE;
-                    break;
-                }
-                DEBUG((EFI_D_INFO, "MBR not found at %d \n", i));
-            }
-		}    
-        if (!FoundMbr)
-        {
-            DEBUG((EFI_D_ERROR, "(Protective) MBR not found \n"));
-            CpuDeadLoop();
-        }
 
 		//Publish BlockIO.
 		Status = gBS->InstallMultipleProtocolInterfaces(

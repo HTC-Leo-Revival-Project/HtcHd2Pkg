@@ -62,6 +62,9 @@
   gHtcHd2TokenSpaceGuid.PcdMsmGptVector|8|UINT32|0x0000a40f
   gHtcHd2TokenSpaceGuid.PcdMsmDgtTimerFreq|4800000|UINT32|0x0000a410
 
+  # SD Card
+  gHtcHd2TokenSpaceGuid.PcdSdCardGpioStatus|153|UINT32|0x0000a411
+
 [PcdsFixedAtBuild]
   gHtcHd2TokenSpaceGuid.PcdFirmwareVendor|L"HTC Leo Revival Project"|VOID*|0x30000052
   gHtcHd2TokenSpaceGuid.PcdSystemProductName|L"HTC HD2"|VOID*|0x30000053
