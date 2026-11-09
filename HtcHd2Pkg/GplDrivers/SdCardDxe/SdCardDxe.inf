@@ -70,6 +70,7 @@
   gEmbeddedGpioProtocolGuid
 
 [FixedPcd]
+  gHtcHd2TokenSpaceGuid.PcdSdCardInstance
   gHtcHd2TokenSpaceGuid.PcdSdCardGpioStatus
 
 [depex]

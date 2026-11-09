@@ -39,13 +39,14 @@
 #include <Protocol/EmbeddedGpio.h>
 
 #include <Library/Gpio.h>
-#include <Library/Sdcard.h>
 #include <Chipset/iomap.h>
 #include <Chipset/reg.h>
 #include <Chipset/gpio.h>
 
 #include <Library/Adm.h>
 #include <Library/PcomClients.h>
+
+#include "SdCardDxe.h"
 
 EMBEDDED_GPIO *gGpio;
 
@@ -54,6 +55,9 @@ static int high_capacity = 0;
 int scr_valid = 0;
 UINT32 scr[2];
 
+// Choose the SD controller to use. SDC1, 2, 3, or 4.
+#define SDC_INSTANCE  FixedPcdGet32(PcdSdCardInstance)
+
 /* Function prototype */
 static void mmc_decode_csd(UINT32 * resp);
 static void mmc_decode_cid(UINT32 * resp);
@@ -61,13 +65,12 @@ static void mmc_decode_cid(UINT32 * resp);
 /*
  *  Set SD MCLK speed (NOTE: Using pcom)
  */
-static int SD_MCLK_set(enum SD_MCLK_speed speed)
+VOID 
+SetSdMclk(enum SD_MCLK_speed speed)
 {
-    //#ifdef USE_PROC_COMM
 	// SDCn_NS_REG clk enable bits are turned on automatically as part of
 	// setting clk speed. No need to enable sdcard clk explicitely
     pcom_set_sdcard_clk(sdcn.instance, speed);
-	return(1);
 }
 
 /*
@@ -125,7 +128,7 @@ static int SDCn_init(UINT32 instance)
 	//printf("AFTER_ENABLE:: GLBL_CLK_ENA=0x%08x\n",MmioRead32(GLBL_CLK_ENA));
 
 	// Set SD MCLK to 400KHz for card detection
-	SD_MCLK_set(400000);
+	SetSdMclk(400000);
 
     //#ifdef USE_DM
 	// Remember the initial value for restore
@@ -670,13 +673,13 @@ SdCardInit()
 	
     // The card is now in data transfer mode, standby state.
     // Increase MCLK to 25MHz
-    SD_MCLK_set(MCLK_25MHz);
+    SetSdMclk(MCLK_25MHz);
 
     // Put card in high-speed mode and increase the SD MCLK if supported.
     if (switch_mode(rca) == 1) {
        NanoSecondDelay(1000);
        // Increase MCLK to 48MHz
-       SD_MCLK_set(MCLK_48MHz);
+       SetSdMclk(MCLK_48MHz);
        /* Card is in high speed mode, use feedback clock. */
        temp32 = MmioRead32(sdcn.base + MCI_CLK);
        temp32 &= ~(MCI_CLK__SELECT_IN___M);
