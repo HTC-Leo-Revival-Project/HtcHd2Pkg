@@ -32,7 +32,7 @@
 
 [LibraryClasses.common]
   ArmLib|ArmPkg/Library/ArmLib/ArmBaseLib.inf
-  ArmPlatformLib|HtcHd2Pkg/Library/HtcHd2Lib/HtcHd2Lib.inf
+  ArmPlatformLib|HtcHd2Pkg/Library/PlatformLib/PlatformLib.inf
 
   OrderedCollectionLib|MdePkg/Library/BaseOrderedCollectionRedBlackTreeLib/BaseOrderedCollectionRedBlackTreeLib.inf
   CapsuleLib|MdeModulePkg/Library/DxeCapsuleLibNull/DxeCapsuleLibNull.inf

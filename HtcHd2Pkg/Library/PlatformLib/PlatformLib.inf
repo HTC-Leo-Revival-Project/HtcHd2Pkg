@@ -26,17 +26,15 @@
   IoLib
   MemoryAllocationLib
   SerialPortLib
-  FrameBufferConfigLib
 
 [Sources.common]
-  HtcHd2.c
-  HtcHd2Helper.S
-  HtcHd2Mem.c
+  PlatformLib.c
+  PlatformHelper.S
 
 [FixedPcd]
   gArmTokenSpaceGuid.PcdArmPrimaryCore
   gArmTokenSpaceGuid.PcdArmPrimaryCoreMask
-  gArmTokenSpaceGuid.PcdSystemMemoryBase
-  gArmTokenSpaceGuid.PcdSystemMemorySize
-  gArmTokenSpaceGuid.PcdFdBaseAddress
-  gArmTokenSpaceGuid.PcdFdSize
+  #gArmTokenSpaceGuid.PcdSystemMemoryBase
+  #gArmTokenSpaceGuid.PcdSystemMemorySize
+  #gArmTokenSpaceGuid.PcdFdBaseAddress
+  #gArmTokenSpaceGuid.PcdFdSize
