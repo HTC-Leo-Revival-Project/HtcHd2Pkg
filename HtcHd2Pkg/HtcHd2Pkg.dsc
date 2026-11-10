@@ -97,11 +97,16 @@
   # System Memory (576MB)
   gArmTokenSpaceGuid.PcdSystemMemoryBase|0x11800000
   gArmTokenSpaceGuid.PcdSystemMemorySize|0x1E800000
-  gArmPlatformTokenSpaceGuid.PcdSystemMemoryUefiRegionSize|0x08000000
+  gArmPlatformTokenSpaceGuid.PcdSystemMemoryUefiRegionSize|0x02000000
 
   # UEFI Stack 
-  gEmbeddedTokenSpaceGuid.PcdPrePiStackBase|0x03200000
+  gEmbeddedTokenSpaceGuid.PcdPrePiStackBase|0x02600000
   gEmbeddedTokenSpaceGuid.PcdPrePiStackSize|0x00040000      # 256K stack
+  gArmTokenSpaceGuid.PcdCpuVectorBaseAddress|0x02640000
+
+  # UEFI memory
+  gHtcHd2TokenSpaceGuid.PcdUefiMemPoolBase|0x3200000 # 0x11800000
+  gHtcHd2TokenSpaceGuid.PcdUefiMemPoolSize|0x00E00000 #0x03300000
 
   # Single-Cluster profile
   gArmPlatformTokenSpaceGuid.PcdCoreCount|1
