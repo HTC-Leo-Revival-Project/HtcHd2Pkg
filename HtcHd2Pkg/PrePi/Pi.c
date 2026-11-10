@@ -79,8 +79,8 @@ VOID Main(IN VOID *StackBase, IN UINTN StackSize)
 
   DEBUG(
       (EFI_D_INFO | EFI_D_LOAD,
-       "UEFI Memory Base = 0x%llx, Size = 0x%llx, Stack Base = 0x%llx, Stack "
-       "Size = 0x%llx\n",
+       "UEFI Memory Base = 0x%08x, Size = 0x%08x, Stack Base = 0x%08x, Stack "
+       "Size = 0x%08x\n",
        UefiMemoryBase, UefiMemorySize, StackBase, StackSize));
 
   // Set up HOB
