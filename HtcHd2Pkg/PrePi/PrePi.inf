@@ -26,12 +26,12 @@
 
 [LibraryClasses]
   ArmLib
+  ArmPlatformLib
   ArmMmuLib
   BaseLib
   DebugLib
   IoLib
   ExtractGuidedSectionLib
-  # LzmaCustomDecompressLib
   PeCoffGetEntryPointLib
   PrePiHobListPointerLib
   CacheMaintenanceLib
@@ -41,7 +41,6 @@
   PrePiMemoryAllocationLib
   PerformanceLib
   HobLib
-  # CompilerIntrinsicsLib
   MemoryInitPeiLib
   PlatformPeiLib
   FrameBufferConfigLib
