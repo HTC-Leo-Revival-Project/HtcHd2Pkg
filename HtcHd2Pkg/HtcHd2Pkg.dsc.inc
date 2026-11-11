@@ -56,7 +56,7 @@
   CpuExceptionHandlerLib|ArmPkg/Library/ArmExceptionLib/ArmExceptionLib.inf
   ArmMmuLib|UefiCpuPkg/Library/ArmMmuLib/ArmMmuBaseLib.inf
 
-  # ResetSystemLib|ArmPkg/Library/ArmSmcPsciResetSystemLib/ArmSmcPsciResetSystemLib.inf
+  ResetSystemLib|HtcHd2Pkg/Library/PlatformResetLib/PlatformResetLib.inf
 
   TimerLib|HtcHd2Pkg/Library/GPTTimerLib/GPTTimerLib.inf
 
