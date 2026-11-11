@@ -58,7 +58,7 @@
   VarCheckLib|MdeModulePkg/Library/VarCheckLib/VarCheckLib.inf
 
   # SimpleFbDxe
-  FrameBufferBltLib|HtcHd2Pkg/Library/FrameBufferBltLib/FrameBufferBltLib.inf
+  FrameBufferBltLib|MdeModulePkg/Library/FrameBufferBltLib/FrameBufferBltLib.inf
   FrameBufferConfigLib|HtcHd2Pkg/Library/FrameBufferConfigLib/FrameBufferConfigLib.inf
 
   #Logo
