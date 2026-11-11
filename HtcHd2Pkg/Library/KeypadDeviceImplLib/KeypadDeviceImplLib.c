@@ -217,10 +217,6 @@ EFI_STATUS KeypadDeviceImplGetKeys (KEYPAD_DEVICE_PROTOCOL *This, KEYPAD_RETURN_
     // update key status
     IsPressed = (GpioStatus ? 1 : 0) ^ Context->ActiveLow;
 
-    if(IsPressed) {
-      DEBUG((EFI_D_ERROR, "IS PRESSED\n"));
-    }
-
     if (Context->DeviceType == KEY_DEVICE_TYPE_KEYMATRIX) {
         Status = gGpio->SetPull(gGpio, Context->GpioOut, 1);
     }
