@@ -60,8 +60,6 @@
   # SimpleFbDxe
   FrameBufferBltLib|MdeModulePkg/Library/FrameBufferBltLib/FrameBufferBltLib.inf
   FrameBufferConfigLib|HtcHd2Pkg/Library/FrameBufferConfigLib/FrameBufferConfigLib.inf
-
-  #Logo
   
   # SoC Drivers
   MsmPcomLib|HtcHd2Pkg/Library/MsmPcomLib/MsmPcomLib.inf
@@ -199,8 +197,8 @@
   MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
   MdeModulePkg/Universal/SmbiosDxe/SmbiosDxe.inf
 
-  #Logo
-  # HtcHd2Pkg/Drivers/LogoDxe/LogoDxe.inf
+  # Logo
+  HtcHd2Pkg/Drivers/LogoDxe/LogoDxe.inf
 
   #
   # GPIO
