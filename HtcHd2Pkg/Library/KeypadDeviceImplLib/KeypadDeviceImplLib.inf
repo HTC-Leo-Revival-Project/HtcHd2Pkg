@@ -13,9 +13,16 @@
 [Packages]
   MdePkg/MdePkg.dec
   ArmPkg/ArmPkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
   HtcHd2Pkg/HtcHd2Pkg.dec
 
 [LibraryClasses]
   KeypadDeviceHelperLib
   TimerLib
   IoLib
+
+[Protocols]
+  gEmbeddedGpioProtocolGuid ## CONSUMES
+
+[depex]
+ gEmbeddedGpioProtocolGuid
