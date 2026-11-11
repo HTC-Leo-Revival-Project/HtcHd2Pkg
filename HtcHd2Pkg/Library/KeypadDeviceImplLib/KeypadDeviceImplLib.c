@@ -208,7 +208,7 @@ EFI_STATUS KeypadDeviceImplGetKeys (KEYPAD_DEVICE_PROTOCOL *This, KEYPAD_RETURN_
     if (Context->DeviceType == KEY_DEVICE_TYPE_LEGACY) {
         Status = gGpio->Get(gGpio, Context->Gpio, &GpioStatus);
     } else if (Context->DeviceType == KEY_DEVICE_TYPE_KEYMATRIX) {
-        gGpio->Set(gGpio, Context->GpioOut, 0);
+        Status = gGpio->SetPull(gGpio, Context->GpioOut, 0);
         Status = gGpio->Get(gGpio, Context->GpioIn, &GpioStatus);
     } else {
         continue;
@@ -218,7 +218,7 @@ EFI_STATUS KeypadDeviceImplGetKeys (KEYPAD_DEVICE_PROTOCOL *This, KEYPAD_RETURN_
     IsPressed = (GpioStatus ? 1 : 0) ^ Context->ActiveLow;
 
     if (Context->DeviceType == KEY_DEVICE_TYPE_KEYMATRIX) {
-        gGpio->Set(gGpio, Context->GpioOut, 1);
+        Status = gGpio->SetPull(gGpio, Context->GpioOut, 1);
     }
     LibKeyUpdateKeyStatus(&Context->EfiKeyContext, KeypadReturnApi, IsPressed, Delta);
   }
