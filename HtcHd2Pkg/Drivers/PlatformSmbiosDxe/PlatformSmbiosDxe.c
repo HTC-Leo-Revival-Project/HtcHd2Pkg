@@ -149,8 +149,8 @@ SMBIOS_TABLE_TYPE1 mSysInfoType1 = {
     6, // Family String
 };
 CHAR8 *mSysInfoType1Strings[] = {
-    "HP", "Prime G2", "Prime G2", "Unknown",
-    "Prime G2",          "Calculator",        NULL};
+    "HTC", "HD2", "HD2", "Unknown",
+    "HD2",          "Handset",        NULL};
 
 /***********************************************************************
         SMBIOS data definition  TYPE2  Board Information
@@ -178,7 +178,7 @@ SMBIOS_TABLE_TYPE2 mBoardInfoType2 = {
     {0}                       // ContainedObjectHandles[1];
 };
 CHAR8 *mBoardInfoType2Strings[] = {
-    "HP", "Prime G2", "Prime G2", "Unknown", "", "", NULL};
+    "HTC", "HD2", "HD2", "Unknown", "", "", NULL};
 
 /***********************************************************************
         SMBIOS data definition  TYPE3  Enclosure Information
@@ -201,7 +201,7 @@ SMBIOS_TABLE_TYPE3 mEnclosureInfoType3 = {
     0,                         // ContainedElementRecordLength;
     {{0}},                     // ContainedElements[1];
 };
-CHAR8 *mEnclosureInfoType3Strings[] = {"Prime G2", "1", "Unknown", "",
+CHAR8 *mEnclosureInfoType3Strings[] = {"HTC HD2", "1", "Unknown", "",
                                        NULL};
 
 /***********************************************************************
@@ -275,8 +275,8 @@ SMBIOS_TABLE_TYPE4 mProcessorInfoType4 = {
         0  // ProcessorVoltageIndicateLegacy      :1;
     },
     0,                     // ExternalClock;
-    533,                  // MaxSpeed;
-    533,                  // CurrentSpeed;
+    1000,                  // MaxSpeed;
+    1000,                  // CurrentSpeed;
     0x41,                  // Status;
     ProcessorUpgradeOther, // ProcessorUpgrade;      ///< The enumeration value
                            // from PROCESSOR_UPGRADE.
@@ -294,8 +294,8 @@ SMBIOS_TABLE_TYPE4 mProcessorInfoType4 = {
 };
 
 CHAR8 *mProcessorInfoType4Strings[] = {
-    "Socket", "NXP", "i.MX6 ULL",
-    "IMX6ULL", NULL};
+    "Socket", "QCOM", "QSD8250",
+    "QSD8250", NULL};
 
 /***********************************************************************
         SMBIOS data definition  TYPE7  Cache Information
@@ -387,10 +387,10 @@ SMBIOS_TABLE_TYPE16 mPhyMemArrayInfoType16 = {
     MemoryErrorCorrectionUnknown,   // MemoryErrorCorrection;          ///< The
                                     // enumeration value from
                                     // MEMORY_ERROR_CORRECTION.
-    0x0fc00000,                     // MaximumCapacity;
+    0x1E800000,                     // MaximumCapacity;
     0xFFFE,                         // MemoryErrorInformationHandle;
     1,                              // NumberOfMemoryDevices;
-    0x0fc00000ULL,                  // ExtendedMaximumCapacity;
+    0x1E800000ULL,                  // ExtendedMaximumCapacity;
 };
 CHAR8 *mPhyMemArrayInfoType16Strings[] = {NULL};
 
@@ -404,7 +404,7 @@ SMBIOS_TABLE_TYPE17 mMemDevInfoType17 = {
     0xFFFE, // MemoryErrorInformationHandle;
     0xFFFF, // TotalWidth;
     0xFFFF, // DataWidth;
-    0x00FC, // Size; // When bit 15 is 0: Size in MB
+    0x01E8, // Size; // When bit 15 is 0: Size in MB
             // When bit 15 is 1: Size in KB, and continues in ExtendedSize
     MemoryFormFactorTsop, // FormFactor;                     ///< The
                           // enumeration value from MEMORY_FORM_FACTOR.
