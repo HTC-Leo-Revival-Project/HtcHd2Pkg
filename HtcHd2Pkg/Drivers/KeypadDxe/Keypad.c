@@ -15,7 +15,7 @@ WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
 **/
 
 #include "Keypad.h"
-#include <Configuration/BootDevices.h>
+#include <Device/BootDevices.h>
 
 //
 // Function prototypes
