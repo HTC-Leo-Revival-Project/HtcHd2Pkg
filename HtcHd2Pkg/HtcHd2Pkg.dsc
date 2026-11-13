@@ -219,6 +219,7 @@
   HtcHd2Pkg/GplDrivers/SdCardDxe/SdCardDxe.inf
   HtcHd2Pkg/Drivers/GenericKeypadDeviceDxe/GenericKeypadDeviceDxe.inf
   HtcHd2Pkg/Drivers/KeypadDxe/KeypadDxe.inf
+  HtcHd2Pkg/Drivers/UsbDxe/UsbDxe.inf
 
   # ACPI Support
   MdeModulePkg/Universal/Acpi/AcpiTableDxe/AcpiTableDxe.inf

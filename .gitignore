@@ -9,3 +9,4 @@ ImageResources/Tools/nbgen
 ImageResources/Tools/yang
 ImageResources/Tools/yangbin
 BootShim/*.bin
+HtcHd2Pkg/Application/FastbootAppOld/*

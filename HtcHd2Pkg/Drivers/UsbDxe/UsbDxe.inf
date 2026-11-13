@@ -1,0 +1,43 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = UsbDxe
+  FILE_GUID                      = 0BF8B0C9-30E6-4E2A-9E1D-5F6C1A47D3B2
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = InitUsbDriver
+
+[Sources]
+  UsbDxe.c
+  UsbCore.c
+  UsbEndpoint.c
+
+[Packages]
+  ArmPkg/ArmPkg.dec
+  MdePkg/MdePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  HtcHd2Pkg/HtcHd2Pkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  CacheMaintenanceLib
+  DebugLib
+  DxeServicesTableLib
+  IoLib
+  MemoryAllocationLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  UefiLib
+  # PlatformUsbfnLib
+
+[FixedPcd]
+  gHtcHd2TokenSpaceGuid.PcdMsmUsbInterrupt
+
+[Protocols]
+  gEfiUsbFunctionIoProtocolGuid                 ## PRODUCES
+  # gEfiChipInfoProtocolGuid                    ## CONSUMES
+  gHardwareInterruptProtocolGuid                ## CONSUMES
+
+[Depex]
+  TRUE

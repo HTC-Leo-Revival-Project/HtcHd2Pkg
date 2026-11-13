@@ -72,6 +72,8 @@
   gHtcHd2TokenSpaceGuid.PcdSdCardUseDataMover|FALSE|BOOLEAN|0x0000a413
   gHtcHd2TokenSpaceGuid.PcdSdCardUseProcComm|TRUE|BOOLEAN|0x0000a414
 
+  gHtcHd2TokenSpaceGuid.PcdMsmUsbInterrupt|58|UINT32|0x0000a420
+
 [PcdsFixedAtBuild]
   gHtcHd2TokenSpaceGuid.PcdFirmwareVendor|L"HTC Leo Revival Project"|VOID*|0x30000052
   gHtcHd2TokenSpaceGuid.PcdSystemProductName|L"HTC HD2"|VOID*|0x30000053
