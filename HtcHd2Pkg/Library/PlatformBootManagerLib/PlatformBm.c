@@ -588,6 +588,7 @@ GetPlatformOptions (
   EfiBootManagerFreeLoadOptions (BootOptions, BootCount);
   FreePool (BootKeys);
 }
+
 STATIC
 VOID
 PlatformRegisterOptionsAndKeys (
@@ -598,9 +599,22 @@ PlatformRegisterOptionsAndKeys (
   EFI_INPUT_KEY                 Enter;
   EFI_INPUT_KEY                 F2;
   EFI_INPUT_KEY                 Esc;
+  EFI_INPUT_KEY                 VolUpBtn;
   EFI_BOOT_MANAGER_LOAD_OPTION  BootOption;
 
   GetPlatformOptions ();
+
+  VolUpBtn.ScanCode    = SCAN_UP;
+  VolUpBtn.UnicodeChar = SCAN_UP;
+
+  PlatformRegisterFvBootOption (
+    &gFastbootAppGuid, L"Fastboot App", LOAD_OPTION_ACTIVE, &VolUpBtn);
+
+  /*if (FastbootOption != -1) {
+    Status               = EfiBootManagerAddKeyOptionVariable(
+        NULL, FastbootOption, 0, &VolUpBtn, NULL);
+    ASSERT(Status == EFI_SUCCESS || Status == EFI_ALREADY_STARTED);
+  }*/
 
   //
   // Register ENTER as CONTINUE key

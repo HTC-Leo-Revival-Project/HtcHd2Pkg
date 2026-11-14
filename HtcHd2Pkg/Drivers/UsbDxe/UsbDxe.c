@@ -8,6 +8,7 @@
 #include <Library/UefiBootServicesTableLib.h>
 #include <Library/UefiLib.h>
 
+#include <Chipset/iomap.h>
 #include <Chipset/hsusb.h>
 #include <IndustryStandard/Usb.h>
 
@@ -147,6 +148,28 @@ struct udc_descriptor *desc;
 	return 0;
 #endif
 
+static 
+VOID 
+SetSpeed()
+{
+	//Add tpl stuff
+	//switch ((MmioRead32(USB_PORTSC) >> 26 ) & PORTSC_PSPD_MASK) {
+  switch (MmioRead32(USB_PORTSC) & PORTSC_PSPD_MASK) {
+	case PORTSC_PSPD_FS:
+    DEBUG((EFI_D_INFO | EFI_D_LOAD, "Portchange: USB_SPEED_FULL\n"));
+		//ui->gadget.speed = USB_SPEED_FULL;
+		break;
+	case PORTSC_PSPD_LS:
+		DEBUG((EFI_D_INFO | EFI_D_LOAD, "Portchange: USB_SPEED_LOW\n"));
+		//ui->gadget.speed = USB_SPEED_LOW;
+		break;
+	case PORTSC_PSPD_HS:
+		DEBUG((EFI_D_INFO | EFI_D_LOAD, "Portchange: USB_SPEED_HIGH\n"));
+		//ui->gadget.speed = USB_SPEED_HIGH;
+		break;
+	}
+}
+
 VOID
 EFIAPI
 UsbInterruptHandler (
@@ -162,32 +185,27 @@ UsbInterruptHandler (
 	n &= (STS_SLI | STS_URI | STS_PCI | STS_UI | STS_UEI);
 
 	if (n == 0) {
+    DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: Bogus?\n"));
 		goto end;
 	}
 
+  if (n & STS_PCI) {
+		DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: Portchange\n"));
+    SetSpeed();
+    // TODO: Notify charging
+	}
+
   if (n & STS_URI) {
+    MmioWrite32(USB_ENDPTSETUPSTAT, MmioRead32(USB_ENDPTSETUPSTAT));
 		MmioWrite32(USB_ENDPTCOMPLETE, MmioRead32(USB_ENDPTCOMPLETE)); //Ack
-		MmioWrite32(USB_ENDPTSETUPSTAT, MmioRead32(USB_ENDPTSETUPSTAT));
 		MmioWrite32(USB_ENDPTFLUSH, 0xffffffff);
-		//MmioWrite32(USB_ENDPTCTRL(1), 0);
+		MmioWrite32(USB_ENDPTCTRL(1), 0);
 		DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: Reset\n"));
-    // TODO: notify USB is offline
+    // TODO: Notify endpoint offline
   }
   if (n & STS_SLI) {
 		DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: Suspend\n"));
-    // TODO: Notify charging
-	}
-  if (n & STS_PCI) {
-		DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: Portchange\n"));
-		UINTN Speed = (MmioRead32(USB_PORTSC) >> 26) & 3;
-		if( Speed == 2 ) {
-      DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: USB HS\n"));
-			//usb_highspeed = 1;
-		} else {
-      DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: USB non-HS\n"));
-			//usb_highspeed = 0;
-		}
-    // TODO: Notify charging
+    // TODO: Notify endpoint suspend
 	}
 	if (n & STS_UEI) {
 		DEBUG((EFI_D_INFO | EFI_D_LOAD, "<UEI %x>\n", MmioRead32(USB_ENDPTCOMPLETE)));
@@ -195,7 +213,7 @@ UsbInterruptHandler (
   if ((n & STS_UI) || (n & STS_UEI)) {
 		n = MmioRead32(USB_ENDPTSETUPSTAT);
 		/*if (n & EPT_RX(0)) {
-			handle_setup(ep0out);
+			handle_setup(ep0out); // this notifies the gadget
 		}*/
 
 		n = MmioRead32(USB_ENDPTCOMPLETE);

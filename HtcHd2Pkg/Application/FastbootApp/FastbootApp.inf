@@ -1,0 +1,37 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = FastbootApp
+  FILE_GUID                      = 93be6759-7d1a-4d69-986d-d78e54c9f932
+  MODULE_TYPE                    = UEFI_APPLICATION 
+  VERSION_STRING                 = 0.1 
+  ENTRY_POINT                    = StartFastboot
+[Sources]
+  FastbootApp.c
+
+[BuildOptions.ARM]
+  GCC:*_*_*_CC_FLAGS = -Werror -Wno-unused-function -Wno-unused-variable -Wno-incompatible-pointer-types
+
+[Packages]
+  ArmPkg/ArmPkg.dec
+  MdePkg/MdePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  HtcHd2Pkg/HtcHd2Pkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  UefiApplicationEntryPoint
+  CacheMaintenanceLib
+  DebugLib
+  DxeServicesTableLib
+  IoLib
+  MemoryAllocationLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiLib
+
+[Protocols]
+  gEfiUsbFunctionIoProtocolGuid                 ## CONSUMES
+
+[Depex]
+  gEfiUsbFunctionIoProtocolGuid

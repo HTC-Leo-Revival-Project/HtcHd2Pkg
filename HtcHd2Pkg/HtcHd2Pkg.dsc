@@ -221,6 +221,9 @@
   HtcHd2Pkg/Drivers/KeypadDxe/KeypadDxe.inf
   HtcHd2Pkg/Drivers/UsbDxe/UsbDxe.inf
 
+  # Fastboot App
+  HtcHd2Pkg/Application/FastbootApp/FastbootApp.inf
+
   # ACPI Support
   MdeModulePkg/Universal/Acpi/AcpiTableDxe/AcpiTableDxe.inf
   MdeModulePkg/Universal/Acpi/AcpiPlatformDxe/AcpiPlatformDxe.inf

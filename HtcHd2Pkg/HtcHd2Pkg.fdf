@@ -160,6 +160,9 @@ APRIORI DXE {
   INF HtcHd2Pkg/Drivers/KeypadDxe/KeypadDxe.inf
   INF HtcHd2Pkg/Drivers/UsbDxe/UsbDxe.inf
 
+  # Fastboot App
+  INF HtcHd2Pkg/Application/FastbootApp/FastbootApp.inf
+
   #
   # FAT filesystem + GPT/MBR partitioning
   #

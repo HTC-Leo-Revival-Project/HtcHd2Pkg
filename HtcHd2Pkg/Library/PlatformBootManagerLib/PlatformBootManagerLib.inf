@@ -76,6 +76,7 @@
   gEfiEndOfDxeEventGroupGuid
   gEfiTtyTermGuid
   gUefiShellFileGuid
+  gFastbootAppGuid
 
 [Protocols]
   gEfiDevicePathProtocolGuid
