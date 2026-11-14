@@ -18,6 +18,7 @@
 #include <Library/DebugLib.h>
 #include <Library/HobLib.h>
 #include <Library/IoLib.h>
+#include <Library/TimerLib.h>
 #include <Library/MemoryAllocationLib.h>
 #include <Library/PcdLib.h>
 #include <Library/PeCoffGetEntryPointLib.h>
@@ -26,6 +27,9 @@
 #include <Library/PrePiLib.h>
 #include <Library/SerialPortLib.h>
 #include <Library/FrameBufferConfigLib.h>
+#include <Library/Pcom.h>
+
+#include "acpuclock.h"
 
 VOID EFIAPI ProcessLibraryConstructorList(VOID);
 
@@ -82,6 +86,12 @@ VOID Main(IN VOID *StackBase, IN UINTN StackSize)
        "UEFI Memory Base = 0x%08x, Size = 0x%08x, Stack Base = 0x%08x, Stack "
        "Size = 0x%08x\n",
        UefiMemoryBase, UefiMemorySize, StackBase, StackSize));
+
+  // Setup Scorpion PLL
+  DEBUG((EFI_D_INFO | EFI_D_LOAD, "Set up the Scorpion PLL\n"));
+	InitAcpuClock(ACPU_PLL_FREQ);
+
+  DEBUG((EFI_D_INFO | EFI_D_LOAD, "PLL freq: %d\n", AcpuClkGetRate()));
 
   // Set up HOB
   HobList = HobConstructor(

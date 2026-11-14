@@ -386,6 +386,13 @@ pcom_get_lcdc_clk(VOID)
     return pcom_clock_get_rate(PCOM_MDP_LCDC_PCLK_CLK);
 }
 
+VOID 
+pcom_pll_request(unsigned id, unsigned on)
+{
+	on = !!on;
+	msm_proc_comm(PCOM_CLKCTL_RPC_PLL_REQUEST, &id, &on);
+}
+
 VOID
 pcom_end_cmds(VOID)
 {

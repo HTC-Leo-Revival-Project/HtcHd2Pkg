@@ -1,0 +1,2 @@
+Clock init code comes from lk:
+* https://github.com/cedesmith/cLK/blob/master/lk/platform/qsd8k/acpuclock.c
