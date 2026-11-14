@@ -20,6 +20,8 @@
   SKUID_IDENTIFIER               = DEFAULT
   FLASH_DEFINITION               = HtcHd2Pkg/HtcHd2Pkg.fdf
 
+DEFINE USE_SCREEN_FOR_SERIAL_OUTPUT = 0
+
 !include HtcHd2Pkg.dsc.inc
 
 [LibraryClasses]
@@ -47,8 +49,11 @@
   FileExplorerLib|MdeModulePkg/Library/FileExplorerLib/FileExplorerLib.inf
   DxeServicesLib|MdePkg/Library/DxeServicesLib/DxeServicesLib.inf
   BootLogoLib|MdeModulePkg/Library/BootLogoLib/BootLogoLib.inf
-
+!if $(USE_SCREEN_FOR_SERIAL_OUTPUT) == 1
   SerialPortLib|HtcHd2Pkg/Library/FrameBufferSerialPortLib/FrameBufferSerialPortLib.inf
+!else
+  SerialPortLib|MdePkg/Library/BaseSerialPortLibNull/BaseSerialPortLibNull.inf
+!endif
   TimeBaseLib|EmbeddedPkg/Library/TimeBaseLib/TimeBaseLib.inf
 
   # VariableRuntimeDxe Requirements
