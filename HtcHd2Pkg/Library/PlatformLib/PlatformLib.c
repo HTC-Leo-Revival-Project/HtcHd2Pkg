@@ -10,6 +10,7 @@
 #include <Library/DebugLib.h>
 #include <Library/IoLib.h>
 #include <Library/PcdLib.h>
+#include <Library/FrameBufferConfigLib.h>
 
 #include <Ppi/ArmMpCoreInfo.h>
 
@@ -84,6 +85,20 @@ ArmPlatformInitialize (
   )
 {
   EnableCounters();
+
+  // Ensure transfers completed
+  ArmInstructionSynchronizationBarrier();
+  ArmDataMemoryBarrier();
+
+  // Reconfigure framebuffer to ARGB8888
+  FrameBufferConfigLibConfigurePixelFormat(
+    FixedPcdGet32(PcdMipiFrameBufferPixelBpp),
+    FixedPcdGet32(PcdMipiFrameBufferWidth)
+  );
+
+  // Ensure transfers completed
+  ArmInstructionSynchronizationBarrier();
+  ArmDataMemoryBarrier();
   return RETURN_SUCCESS;
 }
 

@@ -20,21 +20,27 @@
   MdeModulePkg/MdeModulePkg.dec
   HtcHd2Pkg/HtcHd2Pkg.dec
 
+[Sources.common]
+  PlatformLib.c
+  PlatformHelper.S
+  PlatformLibMem.c
+
 [LibraryClasses]
   ArmLib
   HobLib
   IoLib
   MemoryAllocationLib
   SerialPortLib
-
-[Sources.common]
-  PlatformLib.c
-  PlatformHelper.S
+  FrameBufferConfigLib
 
 [FixedPcd]
   gArmTokenSpaceGuid.PcdArmPrimaryCore
   gArmTokenSpaceGuid.PcdArmPrimaryCoreMask
-  #gArmTokenSpaceGuid.PcdSystemMemoryBase
-  #gArmTokenSpaceGuid.PcdSystemMemorySize
-  #gArmTokenSpaceGuid.PcdFdBaseAddress
-  #gArmTokenSpaceGuid.PcdFdSize
+  gArmTokenSpaceGuid.PcdSystemMemoryBase
+  gArmTokenSpaceGuid.PcdSystemMemorySize
+  gArmTokenSpaceGuid.PcdFdBaseAddress
+  gArmTokenSpaceGuid.PcdFdSize
+  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferAddress
+  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferWidth
+  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferHeight
+  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferPixelBpp

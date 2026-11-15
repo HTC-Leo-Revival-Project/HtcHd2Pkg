@@ -20,7 +20,7 @@
   SKUID_IDENTIFIER               = DEFAULT
   FLASH_DEFINITION               = HtcHd2Pkg/HtcHd2Pkg.fdf
 
-DEFINE USE_SCREEN_FOR_SERIAL_OUTPUT = 0
+DEFINE USE_SCREEN_FOR_SERIAL_OUTPUT = TRUE
 
 !include HtcHd2Pkg.dsc.inc
 
@@ -35,7 +35,7 @@ DEFINE USE_SCREEN_FOR_SERIAL_OUTPUT = 0
 [LibraryClasses.common]
   ArmLib|ArmPkg/Library/ArmLib/ArmBaseLib.inf
   ArmPlatformLib|HtcHd2Pkg/Library/PlatformLib/PlatformLib.inf
-
+  ArmTransferListLib|ArmPkg/Library/ArmTransferListLib/ArmTransferListLib.inf
   OrderedCollectionLib|MdePkg/Library/BaseOrderedCollectionRedBlackTreeLib/BaseOrderedCollectionRedBlackTreeLib.inf
   CapsuleLib|MdeModulePkg/Library/DxeCapsuleLibNull/DxeCapsuleLibNull.inf
   UefiBootManagerLib|MdeModulePkg/Library/UefiBootManagerLib/UefiBootManagerLib.inf
@@ -77,8 +77,7 @@ DEFINE USE_SCREEN_FOR_SERIAL_OUTPUT = 0
   ExtractGuidedSectionLib|EmbeddedPkg/Library/PrePiExtractGuidedSectionLib/PrePiExtractGuidedSectionLib.inf
   HobLib|EmbeddedPkg/Library/PrePiHobLib/PrePiHobLib.inf
   MemoryAllocationLib|EmbeddedPkg/Library/PrePiMemoryAllocationLib/PrePiMemoryAllocationLib.inf
-  # MemoryInitPeiLib|ArmPlatformPkg/MemoryInitPei/MemoryInitPeiLib.inf
-  MemoryInitPeiLib|HtcHd2Pkg/Library/MemoryInitPeiLib/MemoryInitPeiLib.inf
+  MemoryInitPeiLib|ArmPlatformPkg/MemoryInitPei/MemoryInitPeiLib.inf
   PlatformPeiLib|ArmPlatformPkg/PlatformPei/PlatformPeiLib.inf
   PrePiHobListPointerLib|ArmPlatformPkg/Library/PrePiHobListPointerLib/PrePiHobListPointerLib.inf
 
@@ -149,11 +148,10 @@ DEFINE USE_SCREEN_FOR_SERIAL_OUTPUT = 0
   #
   # PEI Phase modules
   #
-  # ArmPlatformPkg/PeilessSec/PeilessSec.inf 
-  HtcHd2Pkg/PrePi/PrePi.inf {
+  ArmPlatformPkg/PeilessSec/PeilessSec.inf {
      <LibraryClasses>
       NULL|MdeModulePkg/Library/LzmaCustomDecompressLib/LzmaCustomDecompressLib.inf
-   }
+  }
 
   #
   # DXE
