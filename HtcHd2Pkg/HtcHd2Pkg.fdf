@@ -43,7 +43,47 @@ NumBlocks     = 0x100
 #
 ################################################################################
 
-0x00000000|0x00100000
+0x00000000|0x00000040
+DATA = {
+  0xf6, 0x07, 0x00, 0xea # b 0x2000
+}
+
+# Romhdr part 1
+0x00000040|0x000008C0
+DATA = {
+  0x45, 0x43, 0x45, 0x43,                         # 0x43454345
+  0x00, 0x09, 0x00, 0x80,                         # 0x80 00 09 00 virtual address of romhdr
+  0x00, 0x09, 0x00, 0x00                          # 0x00 00 09 00 file address of romhdr
+}
+
+# Romhdr part 2
+0x00000900|0x00001700
+DATA = {
+  0x00, 0x00, 0x00, 0x02,                         # .word	0x02000000					// dllfirst
+  0x00, 0x00, 0x00, 0x02,                         # .word	0x02000000					// dlllast
+  0x00, 0x00, 0x00, 0x80,                         # .word	0x80000000					// physfirst
+  0x00, 0x00, 0x10, 0x80,                         # .word	0x80100000					// physlast
+  0x00,                                           # .word	0							      // nummods (no TOCentry after ROMHDR)
+  0x00, 0x00, 0x10, 0x80,                         # .word	0x80100000					// RAMStart
+  0x00, 0x00, 0x10, 0x80,                         # .word	0x80100000					// RAMFree
+  0x00, 0x00, 0x10, 0x80,                         # .word	0x80100000					// RAMEnd
+  0x00,                                           # .word	0							      // ulCopyEntries
+  0x00,                                           # .word	0							      // ulCopyOffset
+  0x00,                                           # .word	0							      // ulProfileLen
+  0x00,                                           # .word	0							      // ulProfileOffset
+  0x00,                                           # .word	0							      // numfiles
+  0x00,                                           # .word	0							      // ulKernelFlags
+  0x80, 0x80, 0x80, 0x80,                         # .word	0x80808080					// ulFSRamPercent
+  0x00,                                           # .word	0							      // ulDrivglobStart
+  0x00,                                           # .word	0							      // ulDrivglobLen
+  0xC2, 0x01, 0x00, 0x00,                         # .hword	0x01C2						// usCPUType
+  0x02, 0x00, 0x00, 0x00,                         # .hword	0x0002						// usMiscFlags
+  0x00,                                           # .word	0							      // pExtensions
+  0x00,                                           # .word	0							      // ulTrackingStart
+  0x00                                            # .word	0							      // ulTrackingLen
+}
+
+0x00002000|0x000EF000
 gArmTokenSpaceGuid.PcdFvBaseAddress|gArmTokenSpaceGuid.PcdFvSize
 FV = FVMAIN_COMPACT
 

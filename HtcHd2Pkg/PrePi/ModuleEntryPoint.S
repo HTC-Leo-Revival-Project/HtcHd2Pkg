@@ -21,43 +21,6 @@
 
 #define DSB .byte 0x4F, 0xF0, 0x7F, 0xF5
 #define ISB .byte 0x6F, 0xF0, 0x7F, 0xF5
-#define WSPL_VADDR 0x80000000
-#define FD_MEMSIZE 0x00100000
-
-.globl _start
-_start:
-  b _ModuleEntryPoint
-
-.org 0x40
-  .word 0x43454345
-  .word (romhdr-_start)+WSPL_VADDR  // virtual address of romhdr
-  .word romhdr-_start          // file address of romhdr
-
-.org 0x00000900
-romhdr:
-  .word 0x2000000                 // dllfirst
-  .word 0x2000000                 // dlllast
-  .word WSPL_VADDR                // physfirst
-  .word WSPL_VADDR+FD_MEMSIZE     // physlast
-  .word 0                         // nummods (no TOCentry after ROMHDR)
-  .word WSPL_VADDR+FD_MEMSIZE     // ulRAMStart
-  .word WSPL_VADDR+FD_MEMSIZE     // ulRAMFree
-  .word WSPL_VADDR+FD_MEMSIZE     // ulRAMEnd
-  .word 0                         // ulCopyEntries
-  .word 0                         // ulCopyOffset
-  .word 0                         // ulProfileLen
-  .word 0                         // ulProfileOffset
-  .word 0                         // numfiles
-  .word 0                         // ulKernelFlags
-  .word 0x80808080                // ulFSRamPercent
-  .word 0                         // ulDrivglobStart
-  .word 0                         // ulDrivglobLen
-  .hword 0x1C2                    // usCPUType
-  .hword 0x2                      // usMiscFlags
-  .word 0                         // pExtensions
-  .word 0                         // ulTrackingStart
-  .word 0                         // ulTrackingLen
-.org 0x00001000
 
 GCC_ASM_IMPORT (CEntryPoint)
 GCC_ASM_EXPORT (_ModuleEntryPoint)
@@ -75,14 +38,24 @@ _StackSize:
   .quad FixedPcdGet32(PcdPrePiStackSize)
 
 _ModuleEntryPoint:
+  ldr r0, =0x02a00000
+  ldr r1, =0x00080000
+  ldr r2, =0x0000
+
+paintloop:
+  str r2, [r0], #4
+  subs r1, r1, #4
+  cmp r1, #0
+  bgt paintloop
+
   /* see if we need to relocate */
   ldr r1, = .Laddr
-  ldr r0, = _start
+  ldr r0, = _ModuleEntryPoint
   sub r1, r1, r0
   mov r0, pc
-  sub r0, r0, r1 //#(.Laddr - _start)
+  sub r0, r0, r1 //#(.Laddr - _ModuleEntryPoint)
 .Laddr:
-  ldr r1, =_start
+  ldr r1, =_ModuleEntryPoint
   cmp r0, r1
   beq .Lstack_setup
 
