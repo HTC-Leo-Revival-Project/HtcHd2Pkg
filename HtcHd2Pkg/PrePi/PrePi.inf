@@ -10,7 +10,6 @@
   acpuclock.c
 
 [Sources.ARM]
-  ReleaseInfo.S | GCC
   ModuleEntryPoint.S | GCC
 
 [Packages]

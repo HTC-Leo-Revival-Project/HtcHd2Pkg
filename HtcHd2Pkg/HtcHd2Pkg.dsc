@@ -20,7 +20,7 @@
   SKUID_IDENTIFIER               = DEFAULT
   FLASH_DEFINITION               = HtcHd2Pkg/HtcHd2Pkg.fdf
 
-DEFINE USE_SCREEN_FOR_SERIAL_OUTPUT = 0
+DEFINE USE_SCREEN_FOR_SERIAL_OUTPUT = TRUE
 
 !include HtcHd2Pkg.dsc.inc
 
