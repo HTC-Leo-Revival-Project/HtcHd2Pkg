@@ -38,16 +38,6 @@ _StackSize:
   .quad FixedPcdGet32(PcdPrePiStackSize)
 
 _ModuleEntryPoint:
-  ldr r0, =0x02a00000
-  ldr r1, =0x00080000
-  ldr r2, =0x0000
-
-paintloop:
-  str r2, [r0], #4
-  subs r1, r1, #4
-  cmp r1, #0
-  bgt paintloop
-
   /* see if we need to relocate */
   ldr r1, = .Laddr
   ldr r0, = _ModuleEntryPoint
