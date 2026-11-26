@@ -40,6 +40,15 @@ _StackSize:
 .org 0x000000B0
 _ModuleEntryPoint:
   DSB // test to check branch
+  ldr r0, =0x02a00000
+  ldr r1, =0x00080000
+  ldr r2, =0xFFFFFFFF
+
+paintloop:
+  str r2, [r0], #8
+  subs r1, r1, #8
+  bgt paintloop
+
   /* see if we need to relocate */
   ldr r1, = .Laddr
   ldr r0, = _ModuleEntryPoint
