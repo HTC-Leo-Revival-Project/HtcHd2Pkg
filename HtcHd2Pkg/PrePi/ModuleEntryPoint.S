@@ -37,7 +37,9 @@ _StackBase:
 _StackSize:
   .quad FixedPcdGet32(PcdPrePiStackSize)
 
+.org 0x000000B0
 _ModuleEntryPoint:
+  DSB // test to check branch
   /* see if we need to relocate */
   ldr r1, = .Laddr
   ldr r0, = _ModuleEntryPoint
