@@ -39,31 +39,33 @@ _StackSize:
 
 .org 0x000000B0
 _ModuleEntryPoint:
-  /* see if we need to relocate */
-  ldr r1, = .Laddr
-  ldr r0, = _ModuleEntryPoint
-  sub r1, r1, r0
-  mov r0, pc
-  sub r0, r0, r1 //#(.Laddr - _ModuleEntryPoint)
-.Laddr:
-  ldr r1, =_ModuleEntryPoint
-  cmp r0, r1
-  beq .Lstack_setup
+  // check if we're located at expected location
+  adr	   r4, .
+  ldr	   r5, =_ModuleEntryPoint
+  cmp	   r4, r5
+  bne	   _CopyUEFI
+  b      _ContinueModuleEntryPoint
 
-  /* we need to relocate ourselves to the proper spot */
-  ldr r2, =0x00100000 // FixedPcdGet32 (PcdFdSize)
+_CopyUEFI:
+  // find our start address by getting our expected offset, then subtracting it from our actual address
+  ldr	   r6, =FixedPcdGet64 (PcdFdBaseAddress)
+  sub	   r5, r5, r6 // x5 now holds offset of _ModuleEntryPoint from start of FD base
+  sub	   r4, r4, r5 // x4 now holds address of actual FD base
+  // tweak the return address
 
-.Lrelocate_loop:
-  ldr r3, [r0], #4
-  str r3, [r1], #4
-  subs r2, r2, #4
-  bgt .Lrelocate_loop
+  // note: r14 is lr; gcc5 doesn't have the alias
+  sub	   r14, r14, r4
+  add	   r14, r14, r6
+  ldr	   r5, =FixedPcdGet32 (PcdFdSize)
 
-  /* we're relocated, jump to the right address */
-  ldr r0, =.Lstack_setup
-  bx r0
+  // ugly memcpy
+_CopyLoop:
+  ldr	   r3, [r4], #16
+  str	   r3, [r6], #16
+  subs   r5, r5, #16
+  bne   _CopyLoop
 
-.Lstack_setup:
+_ContinueModuleEntryPoint:
   /* Clear r0 for function calls below */
   mov r0, #0
 
