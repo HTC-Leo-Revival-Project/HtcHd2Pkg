@@ -394,5 +394,6 @@ int pcom_clock_set_rate(unsigned id, unsigned rate);
 int pcom_clock_get_rate(unsigned id);
 int pcom_clock_is_enabled(unsigned id);
 int pcom_set_clock_flags(unsigned id, unsigned flags);
+void pcom_pll_request(unsigned id, unsigned on);
 
 #endif //__PCOM_H_

@@ -7,13 +7,11 @@
 
 [Sources.common]
   Pi.c
+  acpuclock.c
 
 [Sources.ARM]
   ReleaseInfo.S | GCC
   ModuleEntryPoint.S | GCC
-
-[BuildOptions.ARM]
-  GCC:*_*_*_CC_FLAGS = -Werror -Wno-error=unused-function 
 
 [Packages]
   MdePkg/MdePkg.dec
@@ -31,6 +29,7 @@
   BaseLib
   DebugLib
   IoLib
+  TimerLib
   ExtractGuidedSectionLib
   PeCoffGetEntryPointLib
   PrePiHobListPointerLib
@@ -44,6 +43,8 @@
   MemoryInitPeiLib
   PlatformPeiLib
   FrameBufferConfigLib
+  MsmPcomLib
+  MsmPcomClientLib
 
 [FixedPcd]
   # gArmTokenSpaceGuid.PcdCpuVectorBaseAddress

@@ -2,10 +2,6 @@
   FrameBufferConfigLib - Library to perform configuration of framebuffer format.
 
 **/
-
-/*#include <Uefi/UefiBaseType.h>
-#include <Protocol/GraphicsOutput.h>
-*/
 #include <Library/ArmLib.h>
 #include <Library/BaseLib.h>
 #include <Library/BaseMemoryLib.h>
