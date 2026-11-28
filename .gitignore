@@ -2,7 +2,7 @@ workspace/*
 ImageResources/*.bin
 ImageResources/*.nbh
 ImageResources/*.img
-ImageResources/Tools/*.nb
+ImageResources/Tools/os.nb
 ImageResources/Tools/*.nbh
 ImageResources/Tools/*.bin
 ImageResources/Tools/nbgen
