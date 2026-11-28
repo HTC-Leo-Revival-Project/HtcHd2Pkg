@@ -30,18 +30,48 @@ ASM_FUNC(ArmPlatformPeiBootAction)
 	orr		r0, r0, #0x00001000
 	mcr		p15, 0, r0, c1, c0, 0		// write SCTLR
 
-	// Martijn Stolk's code so kernel will not crash. aux control register
+	/* Martijn Stolk's code so kernel will not crash. aux control register */
 	mrc		p15, 0, r0, c1, c0, 1		// read ACTLR
-	bic		r0, r0, #0x40
+	bic		r0, r0, #0x000040
 	bic		r0, r0, #0x200000
 	mcr		p15, 0, r0, c1, c0, 1		// write ACTLR
 
-	// Invalidate the UTLB
+	/* Invalidate the UTLB */
 	mov		r0, #0
 	mcr		p15, 0, r0, c8, c7, 0
 
-	// Clean and invalidate cache - Ensure pipeline flush
-	mov		r0, #0
+	/* Clean and invalidate cache - Ensure pipeline flush */
+	mov   r0, #0
 	dsb
 	isb
+
+  mrc   p15, 0, r0, c1, c0, 2		// Read CPACR
+  orr   r0, r0, #0x00F00000
+  mcr   p15, 0, r0, c1, c0, 2		// Write CPACR
+
+  isb
+  dmb
+
+  /*
+   * Enable cp10, cp11 and VFP
+  */
+
+  /* Set enable bit in fpexc */
+  mrc   p10, 7, r0, c8, c0, 0		// Read
+  orr   r0, r0, #0x40000000
+  mcr   p10, 7, r0, c8, c0, 0		// Write
+
+  /* Enable the cycle count register */
+  mrc   p15, 0, r0, c9, c12, 0		// Read
+  /* Cycle count every cycle */
+  and   r0, r0, #0x00000008
+  orr   r0, r0, #0x00000001
+
+  /* Enable all performance counters */
+  mcr   p15,   0, r0, c9, c12, 0		// Write
+
+  /* Enable cycle counter */
+  orr   r0, r0, #0x80000000
+  mcr   p15, 0, r0, c9, c12, 1 		// Write
+
   bx    lr
