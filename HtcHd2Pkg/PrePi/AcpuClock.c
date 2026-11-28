@@ -14,16 +14,14 @@
  *
  */
 
-#include <Library/ArmLib.h>
-#include <Library/Pcom.h>
 #include <Chipset/iomap.h>
 #include <Chipset/clock.h>
-#include <Library/IoLib.h>
-#include <Library/TimerLib.h>
-#include <Library/Pcom.h>
+#include <Library/ArmLib.h>
 #include <Library/DebugLib.h>
-
-#include "acpuclock.h"
+#include <Library/IoLib.h>
+#include <Library/Pcom.h>
+#include <Library/TimerLib.h>
+#include "AcpuClock.h"
 
 unsigned InitDone = 0;
 

@@ -29,7 +29,7 @@
 #include <Library/FrameBufferConfigLib.h>
 #include <Library/Pcom.h>
 
-#include "acpuclock.h"
+#include "AcpuClock.h"
 
 VOID EFIAPI ProcessLibraryConstructorList(VOID);
 

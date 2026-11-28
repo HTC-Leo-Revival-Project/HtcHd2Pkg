@@ -15,12 +15,9 @@
 #include <AsmMacroLib.h>
 #include <Library/PcdLib.h>
 #include <Arm/AArch32.h>
+
 .text
 .align 3
-
-#define LoadConstantToReg(Data, Reg) \
-    ldr Reg, =Data
-
 
 GCC_ASM_IMPORT (CEntryPoint)
 GCC_ASM_EXPORT (_ModuleEntryPoint)
@@ -60,8 +57,7 @@ _SetupPrimaryCoreStack:
   add r4, r0, r1
   add sp, r4, #0
 
-_EnableCache: 
-  /*bl ArmInvalidateDataCache*/
+_EnableCache:
   bl ASM_PFX(ArmEnableInstructionCache)
   bl ASM_PFX(ArmEnableDataCache) 
 

@@ -7,10 +7,9 @@
 
 [Sources.common]
   Pi.c
-  acpuclock.c
+  AcpuClock.c
 
 [Sources.ARM]
-  ReleaseInfo.S | GCC
   ModuleEntryPoint.S | GCC
 
 [Packages]
@@ -47,31 +46,19 @@
   MsmPcomClientLib
 
 [FixedPcd]
-  # gArmTokenSpaceGuid.PcdCpuVectorBaseAddress
-  gEfiMdePkgTokenSpaceGuid.PcdUartDefaultBaudRate
   gEmbeddedTokenSpaceGuid.PcdPrePiStackBase
   gEmbeddedTokenSpaceGuid.PcdPrePiStackSize
-  gArmTokenSpaceGuid.PcdFvBaseAddress
-  gArmTokenSpaceGuid.PcdFvSize
   gArmTokenSpaceGuid.PcdFdBaseAddress
   gArmTokenSpaceGuid.PcdFdSize
   gArmPlatformTokenSpaceGuid.PcdCPUCorePrimaryStackSize
-  gArmPlatformTokenSpaceGuid.PcdCPUCoreSecondaryStackSize
   gArmPlatformTokenSpaceGuid.PcdSystemMemoryUefiRegionSize
-  gArmPlatformTokenSpaceGuid.PcdCoreCount
-
   gEmbeddedTokenSpaceGuid.PcdPrePiCpuIoSize  
 
 [Pcd]
   gArmTokenSpaceGuid.PcdSystemMemoryBase
   gArmTokenSpaceGuid.PcdSystemMemorySize
-
-[Pcd]
-  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVersionString
-
   gHtcHd2TokenSpaceGuid.PcdUefiMemPoolBase
   gHtcHd2TokenSpaceGuid.PcdUefiMemPoolSize
-  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferAddress
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferWidth
-  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferHeight
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferPixelBpp
+  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVersionString
