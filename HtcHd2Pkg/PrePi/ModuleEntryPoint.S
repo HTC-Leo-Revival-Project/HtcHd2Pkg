@@ -24,6 +24,7 @@ GCC_ASM_EXPORT (_ModuleEntryPoint)
 GCC_ASM_IMPORT (ArmEnableInstructionCache)
 GCC_ASM_IMPORT (ArmEnableDataCache)
 GCC_ASM_IMPORT (ArmInvalidateTlb)
+GCC_ASM_IMPORT (ArmPlatformPeiBootAction)
 
 .global _StackBase 
 .global _StackSize
@@ -35,6 +36,9 @@ _StackSize:
   .quad FixedPcdGet32(PcdPrePiStackSize)
 
 _ModuleEntryPoint:
+  /* Do early platform-specific initialization */
+  bl ASM_PFX(ArmPlatformPeiBootAction)
+
   /* Clear r0 for function calls below */
   mov r0, #0  
 
