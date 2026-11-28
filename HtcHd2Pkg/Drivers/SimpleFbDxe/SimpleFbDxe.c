@@ -239,11 +239,8 @@ SimpleFbDxeInitialize(
   }
 
   ASSERT_EFI_ERROR(Status);
-  /* Causes gcc to error with "-Werror=int-to-pointer-cast" 
-   * Unneded cause the framebuffer is cleaned in PrePi anyway
-   *
-   * ZeroMem((VOID *)FrameBufferAddress, FrameBufferSize); 
-   */
+
+  ZeroMem((VOID *)FrameBufferAddress, FrameBufferSize); 
 
   /* Register handle */
   Status = gBS->InstallMultipleProtocolInterfaces(
