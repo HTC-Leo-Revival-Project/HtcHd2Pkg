@@ -26,7 +26,6 @@
 #include <Library/PrePiHobListPointerLib.h>
 #include <Library/PrePiLib.h>
 #include <Library/SerialPortLib.h>
-#include <Library/FrameBufferConfigLib.h>
 #include <Library/Pcom.h>
 
 #include "AcpuClock.h"
@@ -60,16 +59,6 @@ VOID Main(IN VOID *StackBase, IN UINTN StackSize)
 
   /* Enable program flow prediction, if supported */
   ArmEnableBranchPrediction();
-
-  // Ensure transfers completed
-  ArmInstructionSynchronizationBarrier();
-  ArmDataMemoryBarrier();
-
-  // Reconfigure framebuffer to ARGB8888
-  FrameBufferConfigLibConfigurePixelFormat(
-    FixedPcdGet32(PcdMipiFrameBufferPixelBpp),
-    FixedPcdGet32(PcdMipiFrameBufferWidth)
-  );
 
   // Initialize (fake) UART.
   UartInit();

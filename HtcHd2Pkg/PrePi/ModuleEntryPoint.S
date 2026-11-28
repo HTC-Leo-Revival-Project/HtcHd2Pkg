@@ -14,6 +14,7 @@
 
 #include <AsmMacroLib.h>
 #include <Library/PcdLib.h>
+#include <Library/FrameBufferConfigLib.h>
 #include <Arm/AArch32.h>
 
 .text
@@ -25,6 +26,7 @@ GCC_ASM_IMPORT (ArmEnableInstructionCache)
 GCC_ASM_IMPORT (ArmEnableDataCache)
 GCC_ASM_IMPORT (ArmInvalidateTlb)
 GCC_ASM_IMPORT (ArmPlatformPeiBootAction)
+GCC_ASM_IMPORT (FrameBufferEarlyConfig)
 
 .global _StackBase 
 .global _StackSize
@@ -38,6 +40,9 @@ _StackSize:
 _ModuleEntryPoint:
   /* Do early platform-specific initialization */
   bl ASM_PFX(ArmPlatformPeiBootAction)
+
+  /* Early framebuffer config */
+  bl ASM_PFX(FrameBufferEarlyConfig)
 
   /* Clear r0 for function calls below */
   mov r0, #0  

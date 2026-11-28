@@ -69,3 +69,5 @@ VOID
 FrameBufferConfigLibConfigurePixelFormat (
   IN UINT32 BitsPerPixel,
   IN UINT32 Width );
+
+VOID FrameBufferEarlyConfig();
