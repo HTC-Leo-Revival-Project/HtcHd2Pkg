@@ -40,8 +40,9 @@
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferWidth|480|UINT32|0x0000a401
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferHeight|800|UINT32|0x0000a402
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferPixelBpp|32|UINT32|0x0000a403
-  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferVisibleWidth|480|UINT32|0x0000a404
-  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferVisibleHeight|800|UINT32|0x0000a405
+  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferSize|0x00800000|UINT32|0x0000a404
+  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferVisibleWidth|480|UINT32|0x0000a405
+  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferVisibleHeight|800|UINT32|0x0000a406
 
   # Stack
   gArmPlatformTokenSpaceGuid.PcdSystemMemoryUefiRegionSize|0x08000000|UINT32|0x00000036 #0x00800000
@@ -53,11 +54,11 @@
   gHtcHd2TokenSpaceGuid.PcdUefiMemPoolSize|0x0|UINT32|0x00000a107 #0x03300000
 
   # GPT Timer
-  gHtcHd2TokenSpaceGuid.PcdMsmGptBase|0xAC100000|UINT32|0x0000a406
-  gHtcHd2TokenSpaceGuid.PcdMsmGptMatchValOffset|0x0000|UINT32|0x0000a407
-  gHtcHd2TokenSpaceGuid.PcdMsmGptCountValOffset|0x0004|UINT32|0x0000a408
-  gHtcHd2TokenSpaceGuid.PcdMsmGptEnableOffset|0x0008|UINT32|0x0000a40a
-  gHtcHd2TokenSpaceGuid.PcdMsmGptClearOffset|0x000C|UINT32|0x0000a40b
+  gHtcHd2TokenSpaceGuid.PcdMsmGptBase|0xAC100000|UINT32|0x0000a109
+  gHtcHd2TokenSpaceGuid.PcdMsmGptMatchValOffset|0x0000|UINT32|0x0000a10a
+  gHtcHd2TokenSpaceGuid.PcdMsmGptCountValOffset|0x0004|UINT32|0x0000a10b
+  gHtcHd2TokenSpaceGuid.PcdMsmGptEnableOffset|0x0008|UINT32|0x0000a10c
+  gHtcHd2TokenSpaceGuid.PcdMsmGptClearOffset|0x000C|UINT32|0x0000a10d
 
   gHtcHd2TokenSpaceGuid.PcdMsmDgtMatchValOffset|0x0010|UINT32|0x0000a40c
   gHtcHd2TokenSpaceGuid.PcdMsmDgtEnableOffset|0x0018|UINT32|0x0000a40d

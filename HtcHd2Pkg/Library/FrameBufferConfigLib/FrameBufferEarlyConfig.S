@@ -6,8 +6,8 @@
 ASM_FUNC(FrameBufferEarlyConfig)
   /* Load framebuffer config based on pcd */
   ldr   r0, =FixedPcdGet32(PcdMipiFrameBufferAddress)
-  ldr   r1, =0x0000 // RGB565_BLACK
-  ldr   r2, =0x00800000 // =FixedPcdGet32(PcdMipiFrameBufferSize)
+  ldr   r1, =FB_RGB565_BLACK
+  ldr   r2, =FixedPcdGet32(PcdMipiFrameBufferSize)
 
 fillfb:
   str   r1, [r0], #4 // Write black

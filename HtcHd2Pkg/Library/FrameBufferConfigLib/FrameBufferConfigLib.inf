@@ -33,3 +33,4 @@
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferWidth
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferHeight
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferPixelBpp
+  gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferSize
