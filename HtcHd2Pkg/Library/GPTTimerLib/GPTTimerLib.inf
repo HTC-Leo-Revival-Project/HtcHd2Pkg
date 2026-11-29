@@ -54,10 +54,6 @@
   ArmPlatformLib
   IoLib
 
-[Pcd]
-  gEmbeddedTokenSpaceGuid.PcdEmbeddedPerformanceCounterFrequencyInHz
-  gEmbeddedTokenSpaceGuid.PcdEmbeddedPerformanceCounterPeriodInNanoseconds
-
 [Pcd.common]
   gHtcHd2TokenSpaceGuid.PcdMsmGptBase
   gHtcHd2TokenSpaceGuid.PcdMsmGptMatchValOffset

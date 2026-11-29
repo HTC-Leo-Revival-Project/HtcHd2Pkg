@@ -31,24 +31,31 @@
 #include <Library/DebugLib.h>
 #include <Library/IoLib.h>
 #include <Library/PcdLib.h>
+#include <Library/TimerLib.h>
 #include <Library/UefiBootServicesTableLib.h>
 #include <Library/BaseMemoryLib.h>
 
 #include <Protocol/BlockIo.h>
 #include <Protocol/DevicePath.h>
+#include <Protocol/EmbeddedClock.h>
 #include <Protocol/EmbeddedGpio.h>
 
 #include <Library/Gpio.h>
 #include <Chipset/iomap.h>
 #include <Chipset/reg.h>
 #include <Chipset/gpio.h>
+#include <Chipset/clock.h>
 
 #include <Library/Adm.h>
 #include <Library/PcomClients.h>
 
 #include "SdCardDxe.h"
 
-EMBEDDED_GPIO *gGpio;
+// Cached copy of the Hardware Gpio protocol instance
+EMBEDDED_GPIO *gGpio = NULL;
+
+// Cached copy of the Embedded Clock protocol instance
+EMBEDDED_CLOCK_PROTOCOL  *gClock = NULL;
 
 struct sd_parms sdcn;
 static int high_capacity = 0;
@@ -635,7 +642,6 @@ SdCardInit()
     UINT32 csd[4] = {0};
     UINT16 rca;
     UINT8  dummy;
-    UINT32 buffer[128];
     UINT32 temp32;
 
     // SD Init
@@ -746,7 +752,6 @@ static int read_a_block(UINT32 block_number, UINT32 read_buffer[])
 UINTN
 mmc_bread(UINT32 start, UINT32 blkcnt, void *dst)
 {
-	int err;
 	UINT32 cur, blocks_todo = blkcnt;
 
 	do {
@@ -787,23 +792,20 @@ typedef struct
 	EFI_DEVICE_PATH     End;
 } MMCHS_DEVICE_PATH;
 
-MMCHS_DEVICE_PATH gMmcHsDevicePath =
-{
-	{
-		HARDWARE_DEVICE_PATH,
-		HW_VENDOR_DP,
-		(UINT8)(sizeof(VENDOR_DEVICE_PATH)),
-		(UINT8)((sizeof(VENDOR_DEVICE_PATH)) >> 8),
-		0xb615f1f5, 0x5088, 0x43cd, 0x80, 0x9c, 0xa1, 0x6e, 0x52, 0x48, 0x7d, 0x00
-	},
-	{
-		END_DEVICE_PATH_TYPE,
-		END_ENTIRE_DEVICE_PATH_SUBTYPE,
-		{ 
-			sizeof(EFI_DEVICE_PATH_PROTOCOL), 
-			0 
-		}
-	}
+MMCHS_DEVICE_PATH gMmcHsDevicePath = {
+  {
+    {
+      HARDWARE_DEVICE_PATH,
+      HW_VENDOR_DP,
+      { (UINT8)(sizeof(VENDOR_DEVICE_PATH)), (UINT8)((sizeof(VENDOR_DEVICE_PATH)) >> 8) },
+    },
+    { 0xb615f1f5, 0x5088, 0x43cd, { 0x80, 0x9c, 0xa1, 0x6e, 0x52, 0x48, 0x7d, 0x00 } }
+  },
+  {
+    END_DEVICE_PATH_TYPE,
+    END_ENTIRE_DEVICE_PATH_SUBTYPE,
+    { sizeof (EFI_DEVICE_PATH_PROTOCOL), 0 }
+  }
 };
 
 /*
@@ -1042,9 +1044,6 @@ MMCHSWriteBlocks(
 )
 {
 	EFI_STATUS Status = EFI_SUCCESS;
-	EFI_TPL    OldTpl;
-	INT32      ret;
-
 	/* TBD */
 	
 	return Status;
@@ -1093,12 +1092,17 @@ SdCardInitialize(
     Status = gBS->LocateProtocol (&gEmbeddedGpioProtocolGuid, NULL, (VOID **)&gGpio);
     ASSERT_EFI_ERROR (Status);
 
+	// Find the clock controller protocol.  ASSERT if not found.
+  	Status = gBS->LocateProtocol (&gEmbeddedClockProtocolGuid, NULL, (VOID **)&gClock);
+  	ASSERT_EFI_ERROR (Status);
+
 	Status = gGpio->Get(gGpio, FixedPcdGet32(PcdSdCardGpioStatus), &IsSdPresent);
 
     if (!IsSdPresent)
     {
-        // Enable SD
-        DEBUG((EFI_D_ERROR, "SD Card inserted!\n"));
+        // Enable SD clock and the card itself
+        gClock->ClkEnable(SDC2_CLK);
+
         SdCardInit();
 
 		//Publish BlockIO.

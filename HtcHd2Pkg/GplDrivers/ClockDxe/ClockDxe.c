@@ -3,7 +3,7 @@
  * Copyright (c) 2007 QUALCOMM Incorporated
  * Copyright (c) 2010 Cotulla
  * Copyright (c) 2012 Shantanu Gupta <shans95g@gmail.com>
- * Copyright (c) 2023 Dominik Kobinski <dominikkobinski314@gmail.com>
+ * Copyright (c) 2023-2026 Htc Leo Revival Project
  *
  * This software is licensed under the terms of the GNU General Public
  * License version 2, as published by the Free Software Foundation, and
@@ -17,18 +17,13 @@
  */
 
 #include <Uefi.h>
-
 #include <Library/BaseLib.h>
-#include <Library/MemoryAllocationLib.h>
 #include <Library/DebugLib.h>
-#include <Library/IoLib.h>
-#include <Library/PcdLib.h>
 #include <Library/UefiBootServicesTableLib.h>
-#include <Library/BaseMemoryLib.h>
 #include <Library/Pcom.h>
-
 #include <Chipset/iomap.h>
 #include <Chipset/clock.h>
+#include <Protocol/EmbeddedClock.h>
 
 static UINTN ClocksLookup[NR_CLKS];
 
@@ -266,21 +261,14 @@ ClkDisable(UINTN Id)
 	}
 }
 
-static int ClocksOn[] = {
-	SDC1_CLK,
-	SDC2_CLK,
-	SDC3_CLK,
-	SDC4_CLK,
+/**
+ Protocol variable definition
+ **/
+EMBEDDED_CLOCK_PROTOCOL  gClock = {
+  ClkEnable,
+  ClkDisable,
+  ClkSetRate,
 };
-
-EFI_STATUS
-MsmClockInit(VOID)
-{
-	for (int i = 0; i < (int)ARRAY_SIZE(ClocksOn); i++)
-		ClkEnable(ClocksOn[i]);
-
-	return EFI_SUCCESS;
-}
 
 EFI_STATUS
 EFIAPI
@@ -289,14 +277,29 @@ ClockDxeInitialize(
 	IN EFI_SYSTEM_TABLE   *SystemTable
 )
 {
-	FillClocksLookup();
-	if (MsmClockInit() == EFI_SUCCESS)
-	{
-		DEBUG((EFI_D_INFO, "Clock init done!\n"));
-		/* TODO: Install protocols for set_rate, enable*/
-		return EFI_SUCCESS;
-	}
-	else {
-		return EFI_D_ERROR;
-	}
+
+  EFI_STATUS  Status = EFI_SUCCESS;
+  EFI_HANDLE       Handle;
+	
+  //
+  // Make sure the clock protocol has not been installed in the system yet.
+  //
+  ASSERT_PROTOCOL_ALREADY_INSTALLED (NULL, &gEmbeddedClockProtocolGuid);
+
+  FillClocksLookup();
+
+  // Install the Embedded Clock Protocol onto a new handle
+  Handle = NULL;
+  Status = gBS->InstallMultipleProtocolInterfaces (
+			&Handle,
+			&gEmbeddedClockProtocolGuid,
+			&gClock,
+			NULL
+			);
+
+  if (EFI_ERROR (Status)) {
+  	Status = EFI_OUT_OF_RESOURCES;
+  }
+
+  return EFI_SUCCESS;
 }

@@ -132,9 +132,3 @@ int clk_set_rate(unsigned id, unsigned freq);
 int msm_pll_request(unsigned id, unsigned on);
 
 #endif
-
-#define TCX0               19200000
-#define GLBL_CLK_ENA       ((UINT32)MSM_CLK_CTL_BASE)
-#define GLBL_CLK_ENA_2     ((UINT32)MSM_CLK_CTL_BASE + 0x220)
-#define PLLn_BASE(n)       (MSM_CLK_CTL_BASE + 0x300 + 32 * (n))
-#define PLL_FREQ(l, m, n)  (TCX0 * (l) + TCX0 * (m) / (n))

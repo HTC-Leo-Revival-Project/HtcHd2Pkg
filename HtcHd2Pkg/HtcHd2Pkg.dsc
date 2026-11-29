@@ -205,21 +205,14 @@ DEFINE USE_SCREEN_FOR_SERIAL_OUTPUT = 0
   # Logo
   HtcHd2Pkg/Drivers/LogoDxe/LogoDxe.inf
 
-  #
-  # GPIO
-  #
-  # HtcHd2Pkg/Drivers/GpioDxe/GpioDxe.inf
-
-  #
   # Virtual Keyboard
-  #
   EmbeddedPkg/Drivers/VirtualKeyboardDxe/VirtualKeyboardDxe.inf
 
-  HtcHd2Pkg/Drivers/HtcHd2Dxe/HtcHd2Dxe.inf
+  # FrameBuffer
   HtcHd2Pkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
 
   # SoC Drivers
-  HtcHd2Pkg/Drivers/ClockDxe/ClockDxe.inf
+  HtcHd2Pkg/GplDrivers/ClockDxe/ClockDxe.inf
   HtcHd2Pkg/Drivers/GpioDxe/GpioDxe.inf
   HtcHd2Pkg/GplDrivers/SdCardDxe/SdCardDxe.inf
   HtcHd2Pkg/Drivers/GenericKeypadDeviceDxe/GenericKeypadDeviceDxe.inf

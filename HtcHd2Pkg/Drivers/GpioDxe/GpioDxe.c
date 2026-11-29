@@ -2,6 +2,7 @@
   GPIO driver for QSD8250
 
   Copyright (c) 2008 - 2009, Apple Inc. All rights reserved.<BR>
+  Copyright (c) 2023 - 2026, Htc Leo Revival Project
 
   This program and the accompanying materials
   are licensed and made available under the terms and conditions of the BSD License
@@ -146,8 +147,6 @@ Get (
   OUT UINTN              *Value
   )
 {
-  EFI_STATUS  Status;
-
   gpioregs *GpioRegisters = 0;
   unsigned Bit = 0;
 
@@ -247,8 +246,6 @@ SetPull (
   IN  EMBEDDED_GPIO_PULL  Direction
   )
 {
-  EFI_STATUS  Status;
-
   gpioregs *GpioRegisters = 0;
   unsigned Bit = 0;
   unsigned Value;

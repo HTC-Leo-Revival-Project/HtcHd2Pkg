@@ -33,8 +33,6 @@
 
   ENTRY_POINT                    = SdCardInitialize
 
-[BuildOptions.ARM]
-  GCC:*_*_*_CC_FLAGS = -Wno-unused-function -Wno-uninitialized -Wno-unused-variable -Wno-shift-count-overflow -Wno-implicit-function-declaration -Wno-missing-braces -Wlto-type-mismatch
 [Sources.common]
   SdCardDxe.c
 
@@ -68,6 +66,7 @@
   gEfiCpuArchProtocolGuid
   gEfiDevicePathProtocolGuid
   gEmbeddedGpioProtocolGuid
+  gEmbeddedClockProtocolGuid
 
 [FixedPcd]
   gHtcHd2TokenSpaceGuid.PcdSdCardInstance
@@ -76,4 +75,4 @@
   gHtcHd2TokenSpaceGuid.PcdSdCardUseProcComm
 
 [depex]
- gEmbeddedGpioProtocolGuid
+ gEmbeddedGpioProtocolGuid AND gEmbeddedClockProtocolGuid

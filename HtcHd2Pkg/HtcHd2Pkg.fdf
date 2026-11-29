@@ -122,11 +122,11 @@ APRIORI DXE {
   #
   INF EmbeddedPkg/Drivers/VirtualKeyboardDxe/VirtualKeyboardDxe.inf
 
-  INF HtcHd2Pkg/Drivers/HtcHd2Dxe/HtcHd2Dxe.inf
+  # FrameBuffer
   INF HtcHd2Pkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
 
   # SoC Drivers
-  INF HtcHd2Pkg/Drivers/ClockDxe/ClockDxe.inf
+  INF HtcHd2Pkg/GplDrivers/ClockDxe/ClockDxe.inf
   INF HtcHd2Pkg/Drivers/GpioDxe/GpioDxe.inf
   INF HtcHd2Pkg/GplDrivers/SdCardDxe/SdCardDxe.inf
   INF HtcHd2Pkg/Drivers/GenericKeypadDeviceDxe/GenericKeypadDeviceDxe.inf
