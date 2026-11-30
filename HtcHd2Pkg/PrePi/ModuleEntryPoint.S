@@ -63,9 +63,9 @@ _CopyUEFI:
 
   // ugly memcpy
 _CopyLoop:
-  ldr	   r3, [r4], #16
-  str	   r3, [r6], #16
-  subs   r5, r5, #16
+  ldr	   r3, [r4], #4
+  str	   r3, [r6], #4
+  subs   r5, r5, #4
   bne   _CopyLoop
 
 _ContinueModuleEntryPoint:
