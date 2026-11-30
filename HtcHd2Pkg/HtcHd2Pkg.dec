@@ -40,13 +40,13 @@
   gHtcHd2TokenSpaceGuid.PcdMipiFrameBufferVisibleHeight|800|UINT32|0x0000a406
 
   # Stack
-  gArmPlatformTokenSpaceGuid.PcdSystemMemoryUefiRegionSize|0x08000000|UINT32|0x00000036 #0x00800000
+  gArmPlatformTokenSpaceGuid.PcdSystemMemoryUefiRegionSize|0x08000000|UINT32|0x00000036
   gArmPlatformTokenSpaceGuid.PcdCPUCorePrimaryStackSize|0x10000|UINT32|0x00000038
   gArmTokenSpaceGuid.PcdCpuVectorBaseAddress|0x0|UINT32|0x0000003A
   
   # Memory allocation
   gHtcHd2TokenSpaceGuid.PcdUefiMemPoolBase|0x0|UINT32|0x00000a106
-  gHtcHd2TokenSpaceGuid.PcdUefiMemPoolSize|0x0|UINT32|0x00000a107 #0x03300000
+  gHtcHd2TokenSpaceGuid.PcdUefiMemPoolSize|0x0|UINT32|0x00000a107
 
   # GPT Timer
   gHtcHd2TokenSpaceGuid.PcdMsmGptBase|0xAC100000|UINT32|0x0000a109

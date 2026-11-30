@@ -109,8 +109,8 @@ DEFINE USE_SCREEN_FOR_SERIAL_OUTPUT = 0
   gArmTokenSpaceGuid.PcdCpuVectorBaseAddress|0x02640000
 
   # UEFI memory
-  gHtcHd2TokenSpaceGuid.PcdUefiMemPoolBase|0x3200000 # 0x11800000
-  gHtcHd2TokenSpaceGuid.PcdUefiMemPoolSize|0x00E00000 #0x03300000
+  gHtcHd2TokenSpaceGuid.PcdUefiMemPoolBase|0x3200000
+  gHtcHd2TokenSpaceGuid.PcdUefiMemPoolSize|0x00E00000
 
   # Single-Cluster profile
   gArmPlatformTokenSpaceGuid.PcdCoreCount|1
@@ -149,7 +149,6 @@ DEFINE USE_SCREEN_FOR_SERIAL_OUTPUT = 0
   #
   # PEI Phase modules
   #
-  # ArmPlatformPkg/PeilessSec/PeilessSec.inf 
   HtcHd2Pkg/PrePi/PrePi.inf {
      <LibraryClasses>
       NULL|MdeModulePkg/Library/LzmaCustomDecompressLib/LzmaCustomDecompressLib.inf
@@ -184,45 +183,41 @@ DEFINE USE_SCREEN_FOR_SERIAL_OUTPUT = 0
   MdeModulePkg/Universal/Console/GraphicsConsoleDxe/GraphicsConsoleDxe.inf
   MdeModulePkg/Universal/Console/TerminalDxe/TerminalDxe.inf
   MdeModulePkg/Universal/SerialDxe/SerialDxe.inf
-
   MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
-
-  # Network Libraries
-  #UefiScsiLib|MdePkg/Library/UefiScsiLib/UefiScsiLib.inf
-  #NetLib|NetworkPkg/Library/DxeNetLib/DxeNetLib.inf
-  #DpcLib|NetworkPkg/Library/DxeDpcLib/DxeDpcLib.inf
-  #IpIoLib|NetworkPkg/Library/DxeIpIoLib/DxeIpIoLib.inf
-  #UdpIoLib|NetworkPkg/Library/DxeUdpIoLib/DxeUdpIoLib.inf
 
   HtcHd2Pkg/Drivers/InterruptDxe/InterruptDxe.inf
   HtcHd2Pkg/Drivers/TimerDxe/TimerDxe.inf
 
   MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
-
   MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
-  MdeModulePkg/Universal/SmbiosDxe/SmbiosDxe.inf
 
+  # 
   # Logo
+  #
   HtcHd2Pkg/Drivers/LogoDxe/LogoDxe.inf
 
-  # Virtual Keyboard
-  EmbeddedPkg/Drivers/VirtualKeyboardDxe/VirtualKeyboardDxe.inf
-
+  # 
   # FrameBuffer
+  #
   HtcHd2Pkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
 
+  # 
   # SoC Drivers
+  #
   HtcHd2Pkg/GplDrivers/ClockDxe/ClockDxe.inf
   HtcHd2Pkg/Drivers/GpioDxe/GpioDxe.inf
   HtcHd2Pkg/GplDrivers/SdCardDxe/SdCardDxe.inf
   HtcHd2Pkg/Drivers/GenericKeypadDeviceDxe/GenericKeypadDeviceDxe.inf
   HtcHd2Pkg/Drivers/KeypadDxe/KeypadDxe.inf
 
+  # 
   # ACPI Support
+  #
   MdeModulePkg/Universal/Acpi/AcpiTableDxe/AcpiTableDxe.inf
   MdeModulePkg/Universal/Acpi/AcpiPlatformDxe/AcpiPlatformDxe.inf
 
   HtcHd2Pkg/AcpiTables/AcpiTables.inf
+  MdeModulePkg/Universal/SmbiosDxe/SmbiosDxe.inf
   HtcHd2Pkg/Drivers/PlatformSmbiosDxe/PlatformSmbiosDxe.inf
 
   #
