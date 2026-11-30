@@ -54,10 +54,7 @@ _patch_edk
 NUM_CPUS=$((`getconf _NPROCESSORS_ONLN` + 2))
 build -n $NUM_CPUS -a ARM -t CLANGDWARF -p HtcHd2Pkg/HtcHd2Pkg.dsc -b DEBUG
 
-chmod +x build_boot_shim.sh
-./build_boot_shim.sh
-
-cat BootShim/BootShim.bin workspace/Build/HtcHd2Pkg/DEBUG_CLANGDWARF/FV/QSD8250_UEFI.fd >ImageResources/Tools/bootpayload.bin
+cp workspace/Build/HtcHd2Pkg/DEBUG_CLANGDWARF/FV/QSD8250_UEFI.fd ImageResources/Tools/bootpayload.bin
 
 # NBH creation
 if [ ! -f ImageResources/Tools/nbgen ]; then

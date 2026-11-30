@@ -41,6 +41,34 @@ _ModuleEntryPoint:
   /* Do early platform-specific initialization */
   bl ASM_PFX(ArmPlatformPeiBootAction)
 
+_RelocateFd:
+  // check if we're located at expected location
+  adr	   r4, .
+  ldr	   r5, =_RelocateFd
+  cmp	   r4, r5
+  bne	   _CopyUEFI
+  b      _ContinueModuleEntryPoint
+
+_CopyUEFI:
+  // find our start address by getting our expected offset, then subtracting it from our actual address
+  ldr	   r6, =FixedPcdGet64 (PcdFdBaseAddress)
+  sub	   r5, r5, r6 // x5 now holds offset of _RelocateFd from start of FD base
+  sub	   r4, r4, r5 // x4 now holds address of actual FD base
+
+  // tweak the return address
+  // note: r14 is lr
+  sub	   r14, r14, r4
+  add	   r14, r14, r6
+  ldr	   r5, =FixedPcdGet32 (PcdFdSize)
+
+  // ugly memcpy
+_CopyLoop:
+  ldr	   r3, [r4], #16
+  str	   r3, [r6], #16
+  subs   r5, r5, #16
+  bne   _CopyLoop
+
+_ContinueModuleEntryPoint:
   /* Early framebuffer config */
   bl ASM_PFX(FrameBufferEarlyConfig)
 
