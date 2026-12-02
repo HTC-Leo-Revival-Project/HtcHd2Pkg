@@ -12,8 +12,7 @@
                 // SDCC2 register address space
                 Memory32Fixed (ReadWrite, 0xA0400000, 0x00100000)
  
-                //Interrupt(ResourceConsumer, Level, ActiveHigh, Exclusive, , , ) {FIXME}
-     
+                Interrupt(ResourceConsumer, Level, ActiveHigh, Exclusive, , , ) {0x99} // GPIO_STATUS 153
             })
             Return (RBUF)
         }
