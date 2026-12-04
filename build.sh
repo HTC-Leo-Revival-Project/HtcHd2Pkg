@@ -52,9 +52,9 @@ export WORKSPACE=$PWD/workspace
 _patch_edk
 
 NUM_CPUS=$((`getconf _NPROCESSORS_ONLN` + 2))
-build -n $NUM_CPUS -a ARM -t CLANGDWARF -p Platforms/HtcHd2/HtcHd2Pkg.dsc -b DEBUG
+GCC_ARM_PREFIX=arm-none-eabi- build -n $NUM_CPUS -a ARM -t GCC -p Platforms/HtcHd2/HtcHd2Pkg.dsc -b DEBUG
 
-cp workspace/Build/HtcHd2/DEBUG_CLANGDWARF/FV/QSD8250_UEFI.fd ImageResources/Tools/bootpayload.bin
+cp workspace/Build/HtcHd2/DEBUG_GCC/FV/QSD8250_UEFI.fd ImageResources/Tools/bootpayload.bin
 
 # NBH creation
 if [ ! -f ImageResources/Tools/nbgen ]; then
