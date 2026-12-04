@@ -52,7 +52,7 @@ export WORKSPACE=$PWD/workspace
 _patch_edk
 
 NUM_CPUS=$((`getconf _NPROCESSORS_ONLN` + 2))
-build -n $NUM_CPUS -a ARM -t CLANGDWARF -p HtcHd2Pkg/HtcHd2Pkg.dsc -b DEBUG
+build -n $NUM_CPUS -a ARM -t CLANGDWARF -p Platforms/HtcHd2/HtcHd2Pkg.dsc -b DEBUG
 
 cp workspace/Build/HtcHd2Pkg/DEBUG_CLANGDWARF/FV/QSD8250_UEFI.fd ImageResources/Tools/bootpayload.bin
 

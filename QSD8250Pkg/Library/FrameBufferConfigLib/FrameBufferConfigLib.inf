@@ -1,0 +1,36 @@
+## @file
+#  FrameBufferConfigLib - Library to perform configuration of framebuffer format.
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = FrameBufferConfigLib
+  FILE_GUID                      = 243D3E8C-2780-4A25-9693-A410475BFCEF
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = FrameBufferConfigLib
+  CONSTRUCTOR                    = FrameBufferConfigLibConstructor
+
+[Sources.common]
+  FrameBufferConfigLib.c
+  FrameBufferEarlyConfig.S
+
+[LibraryClasses]
+  ArmLib
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  IoLib
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  QSD8250Pkg/QSD8250Pkg.dec
+
+[Pcd]
+  gQSD8250TokenSpaceGuid.PcdMipiFrameBufferAddress
+  gQSD8250TokenSpaceGuid.PcdMipiFrameBufferWidth
+  gQSD8250TokenSpaceGuid.PcdMipiFrameBufferHeight
+  gQSD8250TokenSpaceGuid.PcdMipiFrameBufferPixelBpp
+  gQSD8250TokenSpaceGuid.PcdMipiFrameBufferSize

@@ -1,0 +1,78 @@
+#
+#  Copyright (c) 2018, Linaro Limited. All rights reserved.
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+
+[Defines]
+  DEC_SPECIFICATION              = 0x0001001a
+  PACKAGE_NAME                   = QSD8250
+  PACKAGE_GUID                   = 1892b5b5-d18d-47a3-8fab-e3ae6b4226b0
+  PACKAGE_VERSION                = 0.1
+
+################################################################################
+#
+# Include Section - list of Include Paths that are provided by this package.
+#                   Comments are used for Keywords and Module Types.
+#
+# Supported Module Types:
+#  BASE SEC PEI_CORE PEIM DXE_CORE DXE_DRIVER DXE_RUNTIME_DRIVER DXE_SMM_DRIVER DXE_SAL_DRIVER UEFI_DRIVER UEFI_APPLICATION
+#
+################################################################################
+[Includes.common]
+  Include                        # Root include for the package
+
+[Guids.common]
+  gQSD8250TokenSpaceGuid        = { 0x99a14446, 0xaad7, 0xe460, {0xb4, 0xe5, 0x1f, 0x79, 0xaa, 0xa4, 0x93, 0xfd } }
+
+[Protocols]
+  gEFIDroidKeypadDeviceProtocolGuid = { 0xb27625b5, 0x0b6c, 0x4614, { 0xaa, 0x3c, 0x33, 0x13, 0xb5, 0x1d, 0x36, 0x46 } }
+  gEmbeddedClockProtocolGuid = { 0xb27625b5, 0x0b6c, 0x4614, { 0xaa, 0x3c, 0x33, 0x13, 0xb5, 0x1d, 0x36, 0x48 } }
+
+[PcdsFixedAtBuild.common]
+  # Simple FrameBuffer
+  gQSD8250TokenSpaceGuid.PcdMipiFrameBufferAddress|0x0|UINT32|0x0000a400
+  gQSD8250TokenSpaceGuid.PcdMipiFrameBufferWidth|0|UINT32|0x0000a401
+  gQSD8250TokenSpaceGuid.PcdMipiFrameBufferHeight|0|UINT32|0x0000a402
+  gQSD8250TokenSpaceGuid.PcdMipiFrameBufferPixelBpp|32|UINT32|0x0000a403
+  gQSD8250TokenSpaceGuid.PcdMipiFrameBufferSize|0|UINT32|0x0000a404
+  gQSD8250TokenSpaceGuid.PcdMipiFrameBufferVisibleWidth|0|UINT32|0x0000a405
+  gQSD8250TokenSpaceGuid.PcdMipiFrameBufferVisibleHeight|0|UINT32|0x0000a406
+
+  # Stack
+  gArmPlatformTokenSpaceGuid.PcdSystemMemoryUefiRegionSize|0x08000000|UINT32|0x00000036
+  gArmPlatformTokenSpaceGuid.PcdCPUCorePrimaryStackSize|0x10000|UINT32|0x00000038
+  gArmTokenSpaceGuid.PcdCpuVectorBaseAddress|0x0|UINT32|0x0000003A
+  
+  # Memory allocation
+  gQSD8250TokenSpaceGuid.PcdUefiMemPoolBase|0x0|UINT32|0x00000a106
+  gQSD8250TokenSpaceGuid.PcdUefiMemPoolSize|0x0|UINT32|0x00000a107
+
+  # GPT Timer
+  gQSD8250TokenSpaceGuid.PcdMsmGptBase|0xAC100000|UINT32|0x0000a109
+  gQSD8250TokenSpaceGuid.PcdMsmGptMatchValOffset|0x0000|UINT32|0x0000a10a
+  gQSD8250TokenSpaceGuid.PcdMsmGptCountValOffset|0x0004|UINT32|0x0000a10b
+  gQSD8250TokenSpaceGuid.PcdMsmGptEnableOffset|0x0008|UINT32|0x0000a10c
+  gQSD8250TokenSpaceGuid.PcdMsmGptClearOffset|0x000C|UINT32|0x0000a10d
+
+  gQSD8250TokenSpaceGuid.PcdMsmDgtMatchValOffset|0x0010|UINT32|0x0000a40c
+  gQSD8250TokenSpaceGuid.PcdMsmDgtEnableOffset|0x0018|UINT32|0x0000a40d
+  gQSD8250TokenSpaceGuid.PcdMsmDgtClearOffset|0x001C|UINT32|0x0000a40e
+  gQSD8250TokenSpaceGuid.PcdMsmGptVector|8|UINT32|0x0000a40f
+  gQSD8250TokenSpaceGuid.PcdMsmDgtTimerFreq|4800000|UINT32|0x0000a410
+
+  # SD Card
+  gQSD8250TokenSpaceGuid.PcdSdCardInstance|2|UINT32|0x0000a411
+  gQSD8250TokenSpaceGuid.PcdSdCardGpioStatus|153|UINT32|0x0000a412
+  gQSD8250TokenSpaceGuid.PcdSdCardUseDataMover|FALSE|BOOLEAN|0x0000a413
+  gQSD8250TokenSpaceGuid.PcdSdCardUseProcComm|TRUE|BOOLEAN|0x0000a414
+
+[PcdsFixedAtBuild]
+  gQSD8250TokenSpaceGuid.PcdFirmwareVendor|L"HTC Leo Revival Project"|VOID*|0x30000052
+  gQSD8250TokenSpaceGuid.PcdSystemProductName|L"HTC HD2"|VOID*|0x30000053
+  gQSD8250TokenSpaceGuid.PcdSystemVersion|L""|VOID*|0x30000054
+  gQSD8250TokenSpaceGuid.PcdBaseBoardProductName|L"HTC HD2"|VOID*|0x30000055
+  gQSD8250TokenSpaceGuid.PcdBaseBoardVersion|L""|VOID*|0x30000056
+  gQSD8250TokenSpaceGuid.PcdCPUInfo|L""|VOID*|0x30000060
+  gQSD8250TokenSpaceGuid.PcdBiosVersionString|L"Testing"|VOID*|0x00010069
+  gQSD8250TokenSpaceGuid.PcdBiosVersionForBmc|L"Testing"|VOID*|0x00010070

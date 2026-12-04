@@ -1,0 +1,64 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = PrePi
+  FILE_GUID                      = 556A7392-5DF4-4067-B85C-AFDA4CDA586D
+  MODULE_TYPE                    = SEC
+  VERSION_STRING                 = 1.0
+
+[Sources.common]
+  Pi.c
+  AcpuClock.c
+
+[Sources.ARM]
+  ModuleEntryPoint.S | GCC
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  ArmPkg/ArmPkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  ArmPlatformPkg/ArmPlatformPkg.dec
+  QSD8250Pkg/QSD8250Pkg.dec
+
+[LibraryClasses]
+  ArmLib
+  ArmPlatformLib
+  ArmMmuLib
+  BaseLib
+  DebugLib
+  IoLib
+  TimerLib
+  ExtractGuidedSectionLib
+  PeCoffGetEntryPointLib
+  PrePiHobListPointerLib
+  CacheMaintenanceLib
+  DebugAgentLib
+  SerialPortLib
+  MemoryAllocationLib
+  PrePiMemoryAllocationLib
+  PerformanceLib
+  HobLib
+  MemoryInitPeiLib
+  PlatformPeiLib
+  FrameBufferConfigLib
+  MsmPcomLib
+  MsmPcomClientLib
+
+[FixedPcd]
+  gEmbeddedTokenSpaceGuid.PcdPrePiStackBase
+  gEmbeddedTokenSpaceGuid.PcdPrePiStackSize
+  gArmTokenSpaceGuid.PcdFdBaseAddress
+  gArmTokenSpaceGuid.PcdFdSize
+  gArmPlatformTokenSpaceGuid.PcdCPUCorePrimaryStackSize
+  gArmPlatformTokenSpaceGuid.PcdSystemMemoryUefiRegionSize
+  gEmbeddedTokenSpaceGuid.PcdPrePiCpuIoSize  
+
+[Pcd]
+  gArmTokenSpaceGuid.PcdSystemMemoryBase
+  gArmTokenSpaceGuid.PcdSystemMemorySize
+  gQSD8250TokenSpaceGuid.PcdUefiMemPoolBase
+  gQSD8250TokenSpaceGuid.PcdUefiMemPoolSize
+  gQSD8250TokenSpaceGuid.PcdMipiFrameBufferWidth
+  gQSD8250TokenSpaceGuid.PcdMipiFrameBufferPixelBpp
+  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVersionString
