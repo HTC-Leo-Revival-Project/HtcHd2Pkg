@@ -185,7 +185,8 @@ EFI_STATUS EFIAPI KeypadDeviceImplReset (KEYPAD_DEVICE_PROTOCOL *This)
   KeyContextBack.EfiKeyContext.KeyData.Key.ScanCode = SCAN_ESC;
 
   LibKeyInitializeKeyContext(&KeyContextPower.EfiKeyContext);
-  KeyContextPower.EfiKeyContext.KeyData.Key.ScanCode = CHAR_CARRIAGE_RETURN;
+  KeyContextWindows.EfiKeyContext.KeyData.Key.ScanCode = SCAN_NULL;
+  KeyContextPower.EfiKeyContext.KeyData.Key.UnicodeChar = CHAR_CARRIAGE_RETURN;
 
   return EFI_SUCCESS;
 }
