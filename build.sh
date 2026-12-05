@@ -4,6 +4,25 @@ set -e
 
 PATCH1_APPLIED=0
 PATCH2_APPLIED=0
+GCC_BUILD=0
+
+while getopts c: flag
+do
+    case "${flag}" in
+        c)
+			compiler=${OPTARG}
+			;;
+    esac
+done
+
+function _check_args() {
+	local ARG="${1}"
+	if [ "${ARG}" == "gcc" ]
+		then
+			GCC_BUILD=1
+			break;
+	fi
+}
 
 function _patch_edk() {
 	echo "Patching EDK2 Source"
@@ -40,43 +59,62 @@ function _patch_edk() {
 	fi
 }
 
-rm -rf ImageResources/*.img \
-	ImageResources/Tools/*.bin \
-	ImageResources/Tools/*.nbh \
-	BootShim/*.bin
+function _remove_artifacts() {
+	rm -rf ImageResources/*.img \
+		ImageResources/Tools/*.bin \
+		ImageResources/*.nbh
+}
 
-export PACKAGES_PATH=$PWD/../edk2:$PWD/../edk2-platforms:$PWD
-export WORKSPACE=$PWD/workspace
-. ../edk2/edksetup.sh
+function _export_workspace() {
+	export PACKAGES_PATH=$PWD/../edk2:$PWD/../edk2-platforms:$PWD
+	export WORKSPACE=$PWD/workspace
+	. ../edk2/edksetup.sh
+}
 
+function _build_uefi() {
+	NUM_CPUS=$((`getconf _NPROCESSORS_ONLN` + 2))
+	if [ ${GCC_BUILD} -eq 1 ]
+	then
+		# GCC Build
+		GCC_ARM_PREFIX=arm-none-eabi- build -n $NUM_CPUS -a ARM -t GCC -p Platforms/HtcHd2/HtcHd2Pkg.dsc -b DEBUG
+		cp workspace/Build/HtcHd2/DEBUG_GCC/FV/QSD8250_UEFI.fd ImageResources/Tools/bootpayload.bin
+	else
+		# Default clang build
+		build -n $NUM_CPUS -a ARM -t CLANGDWARF -p Platforms/HtcHd2/HtcHd2Pkg.dsc -b DEBUG
+		cp workspace/Build/HtcHd2/DEBUG_CLANGDWARF/FV/QSD8250_UEFI.fd ImageResources/Tools/bootpayload.bin
+	fi
+}
+
+function _build_images() {
+	# NBH creation
+	if [ ! -f ImageResources/Tools/nbgen ]; then
+		gcc -std=c99 ImageResources/Tools/nbgen.c -o ImageResources/Tools/nbgen
+		if [ $? -ne 0 ]
+		then
+			echo "Failed to build nbgen" 1>&2
+			return 1
+		fi
+	fi
+	# Compile yang if prebuilt not found
+	if [ ! -f ImageResources/Tools/yang ]; then
+		gcc ImageResources/Tools/yang_src/nbh.c ImageResources/Tools/yang_src/nbhextract.c ImageResources/Tools/yang_src/yang.c -o ImageResources/Tools/yangbin
+		if [ $? -ne 0 ]
+		then
+			echo "Failed to build yang" 1>&2
+			return 1
+		fi
+	fi
+
+	cd ImageResources/Tools
+	./nbgen os.nb
+	./yangbin -F ../LEOIMG.nbh -f splash1.bmp.nb,splash2.bmp.nb,os.nb -t 0x600,0x601,0x400 -s 64 -d PB8110000 -c 11111111 -v EDK2 -l WWE
+	./mkbootimg.py --kernel bootpayload.bin --base 0x11800000 --kernel_offset 0x00008000 -o ../uefi.img
+	cd ../../
+}
+
+_check_args "${compiler}"
+_remove_artifacts
 _patch_edk
-
-NUM_CPUS=$((`getconf _NPROCESSORS_ONLN` + 2))
-GCC_ARM_PREFIX=arm-none-eabi- build -n $NUM_CPUS -a ARM -t GCC -p Platforms/HtcHd2/HtcHd2Pkg.dsc -b DEBUG
-
-cp workspace/Build/HtcHd2/DEBUG_GCC/FV/QSD8250_UEFI.fd ImageResources/Tools/bootpayload.bin
-
-# NBH creation
-if [ ! -f ImageResources/Tools/nbgen ]; then
-	gcc -std=c99 ImageResources/Tools/nbgen.c -o ImageResources/Tools/nbgen
-	if [ $? -ne 0 ]
-	then
-		echo "Failed to build nbgen" 1>&2
-		return 1
-	fi
-fi
-# We're using a prebuild yang binary for now, since the compiled version doesn't seem to produce a valid NBH for Leo
-if [ ! -f ImageResources/Tools/yang ]; then
-	gcc ImageResources/Tools/yang_src/nbh.c ImageResources/Tools/yang_src/nbhextract.c ImageResources/Tools/yang_src/yang.c -o ImageResources/Tools/yangbin
-	if [ $? -ne 0 ]
-	then
-		echo "Failed to build yang" 1>&2
-		return 1
-	fi
-fi
-
-cd ImageResources/Tools
-./nbgen os.nb
-./yangbin -F ../LEOIMG.nbh -f splash1.bmp.nb,splash2.bmp.nb,os.nb -t 0x600,0x601,0x400 -s 64 -d PB8110000 -c 11111111 -v EDK2 -l WWE
-./mkbootimg.py --kernel bootpayload.bin --base 0x11800000 --kernel_offset 0x00008000 -o ../uefi.img
-cd ../../
+_export_workspace
+_build_uefi
+_build_images
