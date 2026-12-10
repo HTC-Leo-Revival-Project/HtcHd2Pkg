@@ -162,6 +162,7 @@
   QSD8250Pkg/GplDrivers/SdCardDxe/SdCardDxe.inf
   QSD8250Pkg/Drivers/GenericKeypadDeviceDxe/GenericKeypadDeviceDxe.inf
   QSD8250Pkg/Drivers/KeypadDxe/KeypadDxe.inf
+  QSD8250Pkg/Drivers/UsbDxe/UsbDxe.inf
 
   # 
   # ACPI Support
