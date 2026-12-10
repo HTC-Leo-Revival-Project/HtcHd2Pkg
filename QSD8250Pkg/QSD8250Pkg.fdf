@@ -69,6 +69,7 @@ APRIORI DXE {
   INF QSD8250Pkg/Drivers/GenericKeypadDeviceDxe/GenericKeypadDeviceDxe.inf
   INF QSD8250Pkg/Drivers/KeypadDxe/KeypadDxe.inf
   INF QSD8250Pkg/Drivers/UsbDxe/UsbDxe.inf
+  INF QSD8250Pkg/GplDrivers/I2CDxe/I2CDxe.inf
 
   #
   # FAT filesystem + GPT/MBR partitioning
