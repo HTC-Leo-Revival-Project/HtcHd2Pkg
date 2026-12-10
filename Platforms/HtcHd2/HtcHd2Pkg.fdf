@@ -120,3 +120,6 @@ FV = FVMAIN_COMPACT
 ################################################################################
 
 !include QSD8250Pkg/QSD8250Pkg.fdf
+
+!include QSD8250Pkg/QSD8250PkgFv.fdf.inc
+!include QSD8250Pkg/QSD8250Pkg.fdf.inc
