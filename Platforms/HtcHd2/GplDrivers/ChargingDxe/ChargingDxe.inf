@@ -46,6 +46,7 @@
   UefiBootServicesTableLib
   TimerLib
   DS2746Lib
+  ChargingLib
 
 [Guids]
 

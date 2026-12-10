@@ -17,7 +17,7 @@
  */
 
 #include <Uefi.h>
-
+#include <Library/UefiLib.h>
 #include <Library/BaseLib.h>
 #include <Library/MemoryAllocationLib.h>
 #include <Library/DebugLib.h>
@@ -27,6 +27,9 @@
 #include <Library/UefiBootServicesTableLib.h>
 #include <Library/BaseMemoryLib.h>
 #include <Library/ChargingLib.h>
+#include <Library/DS2746Lib.h>
+
+#include <Chipset/hsusb.h>
 
 #include <Protocol/I2C.h>
 
@@ -37,6 +40,7 @@ QSD8250_I2C_PROTOCOL *gI2C = NULL;
 EFI_EVENT EfiExitBootServicesEvent      = (EFI_EVENT)NULL;
 
 EFI_EVENT m_CallbackTimer = NULL;
+EFI_EVENT ChargerEvent = NULL;
 
 static int ChargerState = -1;
 
@@ -73,7 +77,7 @@ ChargeHandler (
 		if (IsUsbStateConnected()) { //AC ONLINE
 			if(ChargerState != CHG_AC) {
 				MmioWrite32(USB_USBCMD, 0x00080000);
-				UlpiWrite(0x48, 0x04);
+				// FIXME UlpiWrite(0x48, 0x04);
 				SetChargerState(CHG_AC);
 			}
 		} else {
@@ -103,7 +107,7 @@ ExitBootServicesEvent (
   IN VOID       *Context
   )
 {
-  gBS->CloseEvent (ChargerNotify);
+  gBS->CloseEvent (ChargerEvent);
   gBS->CloseEvent (m_CallbackTimer);
 
   // Disable charging
@@ -129,6 +133,8 @@ StartCharging(
   Status = gBS->LocateProtocol (&gQSD8250I2CProtocolGuid, NULL, (VOID **)&gI2C);
   ASSERT_EFI_ERROR (Status);
 
+  ChargerEvent = GetChargerEvent();
+
   // Start charging
   // If event signaled, start 
 
@@ -138,7 +144,7 @@ StartCharging(
                   TPL_NOTIFY,        // Notify Tpl
                   ChargeHandler,     // NotifyFunction
                   NULL,              // NotifyContext
-                  &ChargerNotify     //Event
+                  &ChargerEvent     //Event
                   );
   if (EFI_ERROR (Status)) {
     Status      = EFI_OUT_OF_RESOURCES;
@@ -174,6 +180,6 @@ StartCharging(
              &EfiExitBootServicesEvent);
 
   ASSERT_EFI_ERROR (Status);
-
+ErrorExit:
   return Status;
 }

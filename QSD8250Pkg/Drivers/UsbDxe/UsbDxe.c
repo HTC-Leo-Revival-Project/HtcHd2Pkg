@@ -27,6 +27,8 @@ BOOLEAN IsControllerInitialized = FALSE;
 BOOLEAN IsHighSpeed = FALSE;
 CHAR8 UsbConfigValue = 0; //??
 
+EFI_EVENT UsbChargerEvent = NULL;
+
 /* check if USB cable is connected
  *
  * RETURN: If cable connected return 1
@@ -75,14 +77,14 @@ UsbInterruptHandler (
     // Notify charging
     SetUsbState(USB_DISCONNECTED);
     SetChargerState(CHG_OFF);
-    gBS->SignalEvent (ChargerNotify);
+    gBS->SignalEvent (UsbChargerEvent);
   }
   if (n & STS_SLI) {
 	  DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: Suspend\n"));
     if(IsUsbConnected()) {
       SetUsbState(USB_CONNECTED);
       SetChargerState(CHG_USB_HIGH);
-      gBS->SignalEvent (ChargerNotify);
+      gBS->SignalEvent (UsbChargerEvent);
     }
 	}
   if (n & STS_PCI) {
@@ -96,13 +98,13 @@ UsbInterruptHandler (
     if(IsUsbConnected()) {
       SetUsbState(USB_CONNECTED);
       SetChargerState(UsbConfigValue ? CHG_USB_HIGH : CHG_USB_LOW);
-      gBS->SignalEvent (ChargerNotify);
+      gBS->SignalEvent (UsbChargerEvent);
     }
     else {
       // To be safe
       SetUsbState(USB_DISCONNECTED);
       SetChargerState(CHG_OFF);
-      gBS->SignalEvent (ChargerNotify);
+      gBS->SignalEvent (UsbChargerEvent);
     }
   }
   if ((n & STS_UI) || (n & STS_UEI)) {
@@ -167,9 +169,6 @@ StopController (IN EFI_USBFN_IO_PROTOCOL *This)
 {
   EFI_STATUS Status = EFI_SUCCESS;
 
-  // To be safe, notify charging
-  gBS->SignalEvent (ChargerNotify);
-
   // Disable USB interrupt
   MmioWrite32(USB_USBINTR, 0);
   Status = gInterrupt->DisableInterruptSource(gInterrupt, gVector);
@@ -219,6 +218,8 @@ InitUsbDriver (
   // Find the interrupt controller protocol.  ASSERT if not found.
   Status = gBS->LocateProtocol (&gHardwareInterruptProtocolGuid, NULL, (VOID **)&gInterrupt);
   ASSERT_EFI_ERROR (Status);
+
+  UsbChargerEvent = GetChargerEvent();
 
   Status = gBS->InstallMultipleProtocolInterfaces (&Dev->Handle,
                                                    &gEfiUsbFunctionIoProtocolGuid, &Dev->UsbfnIo,

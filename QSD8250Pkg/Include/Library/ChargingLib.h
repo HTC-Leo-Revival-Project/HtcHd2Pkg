@@ -20,5 +20,4 @@ VOID SetChargerState(enum psy_charger_state state);
 VOID SetUsbState(BOOLEAN State);
 int GetChargerState();
 BOOLEAN IsUsbStateConnected();
-
-EFI_EVENT ChargerNotify;
+EFI_EVENT GetChargerEvent();

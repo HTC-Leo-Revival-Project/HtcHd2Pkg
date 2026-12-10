@@ -11,6 +11,8 @@ EMBEDDED_GPIO *mGpio = NULL;
 static int mChargerState = -1;
 BOOLEAN mUsbConnected = FALSE;
 
+EFI_EVENT mChargerNotify;
+
 int GetChargerState()
 {
     return mChargerState;
@@ -19,6 +21,11 @@ int GetChargerState()
 BOOLEAN IsUsbStateConnected()
 {
     return mUsbConnected;
+}
+
+EFI_EVENT GetChargerEvent()
+{
+    return mChargerNotify;
 }
 
 VOID 
