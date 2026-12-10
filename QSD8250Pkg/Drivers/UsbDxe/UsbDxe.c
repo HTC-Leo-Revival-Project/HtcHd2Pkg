@@ -22,6 +22,8 @@ volatile UINTN  gVector;
 // Cached copy of the Hardware Interrupt protocol instance
 EFI_HARDWARE_INTERRUPT_PROTOCOL *gInterrupt = NULL;
 
+BOOLEAN IsControllerInitialized = FALSE;
+
 VOID
 EFIAPI
 UsbInterruptHandler (
@@ -96,12 +98,14 @@ StartController (IN EFI_USBFN_IO_PROTOCOL *This)
 
   EFI_STATUS Status;
 
+  // Prevent DUP initialization
+  if(IsControllerInitialized) {
+    DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbDxe: Controller already inited\n"));
+    goto end;
+  }
+
   /* go to RUN mode (D+ pullup enable) */
   MmioWrite32(USB_USBCMD, 0x00080001);
-
-  // Find the interrupt controller protocol.  ASSERT if not found.
-  Status = gBS->LocateProtocol (&gHardwareInterruptProtocolGuid, NULL, (VOID **)&gInterrupt);
-  ASSERT_EFI_ERROR (Status);
 
   gVector = FixedPcdGet32(PcdMsmUsbInterrupt);
 
@@ -111,9 +115,11 @@ StartController (IN EFI_USBFN_IO_PROTOCOL *This)
 
   MmioWrite32(USB_USBINTR, STS_URI | STS_SLI | STS_UI | STS_PCI);
 
-  return EFI_SUCCESS;
-
   /* TODO: PHY init*/
+  IsControllerInitialized = TRUE;
+
+end:
+  return EFI_SUCCESS;
 }
 
 STATIC
@@ -121,6 +127,8 @@ EFI_STATUS
 EFIAPI
 StopController (IN EFI_USBFN_IO_PROTOCOL *This)
 {
+  // TODO: Notify charging
+
   EFI_STATUS Status = EFI_SUCCESS;
 
   // Disable USB interrupt
@@ -132,6 +140,8 @@ StopController (IN EFI_USBFN_IO_PROTOCOL *This)
   MmioWrite32(USB_USBCMD, 0x00080000);
 
   MicroSecondDelay(10);
+
+  IsControllerInitialized = FALSE;
 
   return EFI_SUCCESS;
 }
@@ -169,6 +179,10 @@ InitUsbDriver (
   //Dev->UsbfnIo.SetEndpointPolicy        = SetEndpointPolicy;
   //Dev->UsbfnIo.GetEndpointPolicy        = GetEndpointPolicy;
 
+  // Find the interrupt controller protocol.  ASSERT if not found.
+  Status = gBS->LocateProtocol (&gHardwareInterruptProtocolGuid, NULL, (VOID **)&gInterrupt);
+  ASSERT_EFI_ERROR (Status);
+
   Status = gBS->InstallMultipleProtocolInterfaces (&Dev->Handle,
                                                    &gEfiUsbFunctionIoProtocolGuid, &Dev->UsbfnIo,
                                                    NULL);
@@ -181,6 +195,5 @@ InitUsbDriver (
   return EFI_SUCCESS;
 
 Failure:
-
   return Status;
 }
