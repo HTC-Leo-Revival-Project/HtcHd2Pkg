@@ -40,6 +40,8 @@
 #define DS2745_CURRENT_ACCUM_RES	1562500
 #define DS2745_TEMPERATURE_RES		125
 
+#define DS2746_I2C_SLAVE_ADDR		0x26
+
 /*
  * koko: ..._chg_voltage_threshold is used along ds2746 driver
  *		 to detect when the battery is FULL.

@@ -33,7 +33,7 @@
   ArmPlatformPkg/ArmPlatformPkg.dec
   MdePkg/MdePkg.dec
   MdeModulePkg/MdeModulePkg.dec
-  EmbeddedPkg/EmbeddedPkg.dec
+  # EmbeddedPkg/EmbeddedPkg.dec
   QSD8250Pkg/QSD8250Pkg.dec
 
 [LibraryClasses]
@@ -50,11 +50,9 @@
 [Guids]
 
 [Protocols]
-  gHardwareInterruptProtocolGuid  ## CONSUMES
   gQSD8250I2CProtocolGuid   ## CONSUMES
-  gEmbeddedGpioProtocolGuid ## CONSUMES
 
 [Pcd]
 
 [depex]
-  gHardwareInterruptProtocolGuid AND gQSD8250I2CProtocolGuid
+  gQSD8250I2CProtocolGuid

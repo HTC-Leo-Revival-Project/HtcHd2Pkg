@@ -1,0 +1,31 @@
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = ChargingLib
+  FILE_GUID                      = DD2746DD-108A-4989-9668-4901007083DA
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = ChargingLib
+  CONSTRUCTOR                    = ChargingLibConstructor
+  
+[Sources.common]
+  ChargingLib.c
+
+[Packages]
+  EmbeddedPkg/EmbeddedPkg.dec
+  ArmPkg/ArmPkg.dec
+  MdePkg/MdePkg.dec
+  QSD8250Pkg/QSD8250Pkg.dec
+  
+[LibraryClasses]
+  DebugLib
+  IoLib
+  ArmLib
+  TimerLib
+  UefiBootServicesTableLib
+
+[Protocols]
+  gEmbeddedGpioProtocolGuid   ## CONSUMES
+
+[depex]
+ gEmbeddedGpioProtocolGuid

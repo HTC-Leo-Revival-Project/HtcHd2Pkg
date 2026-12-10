@@ -4,8 +4,6 @@
 
 #include <PiDxe.h>
 #include <Chipset/i2c.h>
-//#include <Library/UefiLib.h>
-//#include <Library/BaseLib.h>
 #include <Library/DebugLib.h>
 #include <Library/DS2746Lib.h>
 #include <Library/UefiBootServicesTableLib.h>

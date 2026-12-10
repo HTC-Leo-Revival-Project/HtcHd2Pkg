@@ -7,6 +7,7 @@
 #include <Library/TimerLib.h>
 #include <Library/UefiBootServicesTableLib.h>
 #include <Library/UefiLib.h>
+#include <Library/ChargingLib.h>
 
 #include <Chipset/hsusb.h>
 #include <IndustryStandard/Usb.h>
@@ -23,6 +24,30 @@ volatile UINTN  gVector;
 EFI_HARDWARE_INTERRUPT_PROTOCOL *gInterrupt = NULL;
 
 BOOLEAN IsControllerInitialized = FALSE;
+BOOLEAN IsHighSpeed = FALSE;
+CHAR8 UsbConfigValue = 0; //??
+
+/* check if USB cable is connected
+ *
+ * RETURN: If cable connected return 1
+ * If cable disconnected return 0
+ */
+BOOLEAN 
+IsUsbConnected(void)
+{
+	/*Verify B Session Valid Bit to verify vbus status */
+	if (B_SESSION_VALID & MmioRead32(USB_OTGSC)) {
+		return TRUE;
+	} else {
+		return FALSE;
+	}
+}
+
+BOOLEAN 
+IsAcOnline() 
+{
+	return !!((MmioRead32(USB_PORTSC) & PORTSC_LS) == PORTSC_LS);
+}
 
 VOID
 EFIAPI
@@ -37,53 +62,66 @@ UsbInterruptHandler (
   n &= (STS_SLI | STS_URI | STS_PCI | STS_UI | STS_UEI);
 
   if (n == 0) {
-	goto end;
+	  goto end;
   }
 
   if (n & STS_URI) {
-	MmioWrite32(USB_ENDPTCOMPLETE, MmioRead32(USB_ENDPTCOMPLETE)); //Ack
-	MmioWrite32(USB_ENDPTSETUPSTAT, MmioRead32(USB_ENDPTSETUPSTAT));
-	MmioWrite32(USB_ENDPTFLUSH, 0xffffffff);
-	//MmioWrite32(USB_ENDPTCTRL(1), 0);
-	DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: Reset\n"));
-    // TODO: notify USB is offline + notify charging
+    MmioWrite32(USB_ENDPTCOMPLETE, MmioRead32(USB_ENDPTCOMPLETE)); //Ack
+    MmioWrite32(USB_ENDPTSETUPSTAT, MmioRead32(USB_ENDPTSETUPSTAT));
+    MmioWrite32(USB_ENDPTFLUSH, 0xffffffff);
+    //MmioWrite32(USB_ENDPTCTRL(1), 0);
+    DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: Reset\n"));
+    // TODO: notify gadget
+    // Notify charging
+    SetUsbState(USB_DISCONNECTED);
+    SetChargerState(CHG_OFF);
+    gBS->SignalEvent (ChargerNotify);
   }
   if (n & STS_SLI) {
-	DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: Suspend\n"));
-    // TODO: Notify charging
+	  DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: Suspend\n"));
+    if(IsUsbConnected()) {
+      SetUsbState(USB_CONNECTED);
+      SetChargerState(CHG_USB_HIGH);
+      gBS->SignalEvent (ChargerNotify);
+    }
 	}
   if (n & STS_PCI) {
-	DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: Portchange\n"));
-	UINTN Speed = (MmioRead32(USB_PORTSC) >> 26) & 3;
-	if( Speed == 2 ) {
-        DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: USB HS\n"));
-		//usb_highspeed = 1;
-	} else {
-        DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: USB non-HS\n"));
-		//usb_highspeed = 0;
-	}
-    // TODO: Notify charging
-  }
-  if (n & STS_UEI) {
-	DEBUG((EFI_D_INFO | EFI_D_LOAD, "<UEI %x>\n", MmioRead32(USB_ENDPTCOMPLETE)));
+	  DEBUG((EFI_D_INFO | EFI_D_LOAD, "UsbInterrupt: Portchange\n"));
+	  UINTN Speed = (MmioRead32(USB_PORTSC) >> 26) & 3;
+	  if( Speed == 2 ) {
+      IsHighSpeed = TRUE;
+	  } else {
+      IsHighSpeed = FALSE;
+	  }
+    if(IsUsbConnected()) {
+      SetUsbState(USB_CONNECTED);
+      SetChargerState(UsbConfigValue ? CHG_USB_HIGH : CHG_USB_LOW);
+      gBS->SignalEvent (ChargerNotify);
+    }
+    else {
+      // To be safe
+      SetUsbState(USB_DISCONNECTED);
+      SetChargerState(CHG_OFF);
+      gBS->SignalEvent (ChargerNotify);
+    }
   }
   if ((n & STS_UI) || (n & STS_UEI)) {
-	n = MmioRead32(USB_ENDPTSETUPSTAT);
-	/*if (n & EPT_RX(0)) {
-		handle_setup(ep0out);
-	}*/
+    n = MmioRead32(USB_ENDPTSETUPSTAT);
+    /*if (n & EPT_RX(0)) {
+      handle_setup(ep0out);
+    }*/
 
-	n = MmioRead32(USB_ENDPTCOMPLETE);
-	if (n != 0) {
-		MmioWrite32(USB_ENDPTCOMPLETE, n);
-	}
+    n = MmioRead32(USB_ENDPTCOMPLETE);
+    if (n != 0) {
+      MmioWrite32(USB_ENDPTCOMPLETE, n);
+    }
 
     // TODO: Handle endpoints
-	/*for (ept = ept_list; ept; ept = ept->next){
-		if (n & ept->bit) {
-			handle_ept_complete(ept);
-		}
-	}*/
+    /*for (ept = ept_list; ept; ept = ept->next){
+      if (n & ept->bit) {
+        handle_ept_complete(ept);
+      }
+    }*/
   }
 end:
   // signal end of interrupt
@@ -127,9 +165,10 @@ EFI_STATUS
 EFIAPI
 StopController (IN EFI_USBFN_IO_PROTOCOL *This)
 {
-  // TODO: Notify charging
-
   EFI_STATUS Status = EFI_SUCCESS;
+
+  // To be safe, notify charging
+  gBS->SignalEvent (ChargerNotify);
 
   // Disable USB interrupt
   MmioWrite32(USB_USBINTR, 0);
@@ -138,9 +177,7 @@ StopController (IN EFI_USBFN_IO_PROTOCOL *This)
 
   /* Disable pullup */
   MmioWrite32(USB_USBCMD, 0x00080000);
-
   MicroSecondDelay(10);
-
   IsControllerInitialized = FALSE;
 
   return EFI_SUCCESS;

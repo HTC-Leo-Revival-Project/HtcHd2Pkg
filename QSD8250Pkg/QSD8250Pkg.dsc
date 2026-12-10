@@ -46,6 +46,7 @@
   KeypadDeviceHelperLib|QSD8250Pkg/Library/KeypadDeviceHelperLib/KeypadDeviceHelperLib.inf
   KeypadDeviceImplLib|QSD8250Pkg/Library/KeypadDeviceImplLib/KeypadDeviceImplLib.inf
   MsmI2CLib|QSD8250Pkg/Library/I2CLib/I2CLib.inf
+  ChargingLib|Platforms/HtcHd2/GplDrivers/ChargingDxe/ChargingLib.inf
 
 [LibraryClasses.common.SEC]
   PrePiLib|EmbeddedPkg/Library/PrePiLib/PrePiLib.inf
