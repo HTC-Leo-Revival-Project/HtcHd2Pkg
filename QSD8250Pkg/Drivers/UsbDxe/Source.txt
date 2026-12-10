@@ -1,0 +1,3 @@
+Based on Mu-Silicium support and LK driver 
+ * https://github.com/Project-Silicium/Mu-Silicium/tree/main/Silicon/Samsung/SamsungPkg/Drivers/UsbfnDwc3Dxe
+ * https://github.com/cedesmith/cLK/blob/master/lk/platform/msm_shared/hsusb.c
