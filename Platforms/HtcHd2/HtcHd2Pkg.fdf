@@ -121,5 +121,8 @@ FV = FVMAIN_COMPACT
 
 !include QSD8250Pkg/QSD8250Pkg.fdf
 
+# Charging support
+INF Platforms/HtcHd2/GplDrivers/ChargingDxe/ChargingDxe.inf
+
 !include QSD8250Pkg/QSD8250PkgFv.fdf.inc
 !include QSD8250Pkg/QSD8250Pkg.fdf.inc

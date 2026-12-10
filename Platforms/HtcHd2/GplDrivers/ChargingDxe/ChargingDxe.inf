@@ -1,0 +1,60 @@
+/** @file
+ * I2C driver for QSD8250
+ *
+ * LK port: Copyright (C) 2011 Alexander Tarasikov <alexander.tarasikov@gmail.com>
+ * Copyright (C) 2007 Google, Inc.
+ * UEFI port: Copyright (c) 2023 - 2026, Htc Leo Revival Project
+ *
+ * This software is licensed under the terms of the GNU General Public
+ * License version 2, as published by the Free Software Foundation, and
+ * may be copied, distributed, and modified under those terms.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ */
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = ChargingDxe
+  FILE_GUID                      = A9BEFFFF-35A1-40AF-A894-7CF3BA4FFFFF
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+  ENTRY_POINT                    = StartCharging
+
+[Sources.common]
+  ChargingDxe.c
+
+[Packages]
+  ArmPkg/ArmPkg.dec
+  ArmPlatformPkg/ArmPlatformPkg.dec
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  QSD8250Pkg/QSD8250Pkg.dec
+
+[LibraryClasses]
+  UefiLib
+  UefiDriverEntryPoint
+  IoLib
+  ArmLib
+  BaseLib
+  DebugLib
+  UefiBootServicesTableLib
+  TimerLib
+  DS2746Lib
+
+[Guids]
+
+[Protocols]
+  gHardwareInterruptProtocolGuid  ## CONSUMES
+  gQSD8250I2CProtocolGuid   ## CONSUMES
+  gEmbeddedGpioProtocolGuid ## CONSUMES
+
+[Pcd]
+
+[depex]
+  gHardwareInterruptProtocolGuid AND gQSD8250I2CProtocolGuid
