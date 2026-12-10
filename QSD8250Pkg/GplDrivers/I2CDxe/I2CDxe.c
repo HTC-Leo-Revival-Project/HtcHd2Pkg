@@ -54,7 +54,7 @@ EMBEDDED_CLOCK_PROTOCOL *gClock = NULL;
 EFI_EVENT EfiExitBootServicesEvent      = (EFI_EVENT)NULL;
 
 // I2C lib data
-struct msm_i2c_pdata *LibData = NULL;
+struct msm_i2c_pdata LibData;
 
 static struct msm_i2c_dev Dev;
 static int timeout;
@@ -67,7 +67,7 @@ I2CWriteDelay()
 	 * scl to soon after driving sda low. Writing the data after the
 	 * scheduled release time for scl also avoids the bug.
 	 */
-	if (MmioRead32(LibData->i2c_base + I2C_INTERFACE_SELECT) & I2C_INTERFACE_SELECT_SCL)
+	if (MmioRead32(LibData.i2c_base + I2C_INTERFACE_SELECT) & I2C_INTERFACE_SELECT_SCL)
 		return;
 		
 	NanoSecondDelay(6);
@@ -87,7 +87,7 @@ I2CFillWriteBuffer()
 			val |= I2C_WRITE_DATA_LAST_BYTE;
 			
 		I2CWriteDelay();
-		MmioWrite32(LibData->i2c_base + I2C_WRITE_DATA, val);
+		MmioWrite32(LibData.i2c_base + I2C_WRITE_DATA, val);
 		Dev.pos++;
 		
 		return TRUE;
@@ -105,7 +105,7 @@ I2CFillWriteBuffer()
 		val |= I2C_WRITE_DATA_LAST_BYTE;
 
 	I2CWriteDelay();
-	MmioWrite32(LibData->i2c_base + I2C_WRITE_DATA, val);
+	MmioWrite32(LibData.i2c_base + I2C_WRITE_DATA, val);
 	Dev.pos++;
 	Dev.cnt--;
 	
@@ -127,9 +127,9 @@ I2CReadBuffer()
 				Dev.need_flush = TRUE;
 				/* fall-trough */
 			case 2:
-				MmioWrite32(LibData->i2c_base + I2C_WRITE_DATA, I2C_WRITE_DATA_LAST_BYTE);
+				MmioWrite32(LibData.i2c_base + I2C_WRITE_DATA, I2C_WRITE_DATA_LAST_BYTE);
 		}
-		Dev.msg->buf[Dev.pos] = MmioRead32(LibData->i2c_base + I2C_READ_DATA);
+		Dev.msg->buf[Dev.pos] = MmioRead32(LibData.i2c_base + I2C_READ_DATA);
 		Dev.cnt--;
 		Dev.pos++;
 	} else { /* FLUSH */
@@ -138,10 +138,10 @@ I2CReadBuffer()
 			* Stop requests are sometimes ignored, but writing
 			* more than one request generates a write error.
 			*/
-			MmioWrite32(LibData->i2c_base + I2C_WRITE_DATA, I2C_WRITE_DATA_LAST_BYTE);
+			MmioWrite32(LibData.i2c_base + I2C_WRITE_DATA, I2C_WRITE_DATA_LAST_BYTE);
 		}
 		
-		MmioRead32(LibData->i2c_base + I2C_READ_DATA);
+		MmioRead32(LibData.i2c_base + I2C_READ_DATA);
 		
 		if (Dev.need_flush)
 			Dev.need_flush = FALSE;
@@ -153,7 +153,7 @@ I2CReadBuffer()
 VOID
 I2CInterruptLocked()
 {
-	UINT32 status	= MmioRead32(LibData->i2c_base + I2C_STATUS);
+	UINT32 status	= MmioRead32(LibData.i2c_base + I2C_STATUS);
 	BOOLEAN not_done = TRUE;
 
 	if (!Dev.msg) {
@@ -205,70 +205,70 @@ I2cRecoverBusBusy()
   int i;
   UINTN Val = 0;
 	UINTN gpio_clk_status = 0;
-	UINT32 status = MmioRead32(LibData->i2c_base + I2C_STATUS);
+	UINT32 status = MmioRead32(LibData.i2c_base + I2C_STATUS);
 
 	if (!(status & (I2C_STATUS_BUS_ACTIVE | I2C_STATUS_WR_BUFFER_FULL)))
 		return 0;
 
-	if (LibData->set_mux_to_i2c) {
-		LibData->set_mux_to_i2c(0);
+	if (LibData.set_mux_to_i2c) {
+		LibData.set_mux_to_i2c(0);
   }
 
 	if (status & I2C_STATUS_RD_BUFFER_FULL) {
 		DEBUG((EFI_D_ERROR, "Read buffer full, status %x, intf %x\n",  
-      status, MmioRead32(LibData->i2c_base + I2C_INTERFACE_SELECT)));
+      status, MmioRead32(LibData.i2c_base + I2C_INTERFACE_SELECT)));
 
-		MmioWrite32(LibData->i2c_base + I2C_WRITE_DATA, I2C_WRITE_DATA_LAST_BYTE);
-		MmioRead32(LibData->i2c_base + I2C_READ_DATA);
+		MmioWrite32(LibData.i2c_base + I2C_WRITE_DATA, I2C_WRITE_DATA_LAST_BYTE);
+		MmioRead32(LibData.i2c_base + I2C_READ_DATA);
 	}
 	else if (status & I2C_STATUS_BUS_MASTER) {
-		DEBUG((EFI_D_INFO | EFI_D_LOAD, "Still the bus master, status %x, intf %x\n", status, MmioRead32(LibData->i2c_base + I2C_INTERFACE_SELECT)));
-		MmioWrite32(LibData->i2c_base + I2C_WRITE_DATA, I2C_WRITE_DATA_LAST_BYTE | 0xff);
+		DEBUG((EFI_D_INFO | EFI_D_LOAD, "Still the bus master, status %x, intf %x\n", status, MmioRead32(LibData.i2c_base + I2C_INTERFACE_SELECT)));
+		MmioWrite32(LibData.i2c_base + I2C_WRITE_DATA, I2C_WRITE_DATA_LAST_BYTE | 0xff);
 	}
 
-	//DEBUG((EFI_D_ERROR, "i2c_scl: %d, i2c_sda: %d\n", gGpio->Get(gGpio, LibData->scl_gpio), gGpio->Get(gGpio, LibData->sda_gpio)));
+	//DEBUG((EFI_D_ERROR, "i2c_scl: %d, i2c_sda: %d\n", gGpio->Get(gGpio, LibData.scl_gpio), gGpio->Get(gGpio, LibData.sda_gpio)));
 
 	for (i = 0; i < 9; i++) {
-    gGpio->Get(gGpio, LibData->sda_gpio, &Val);
+    gGpio->Get(gGpio, LibData.sda_gpio, &Val);
 		if (Val && gpio_clk_status)
 			break;
 			
-		gGpio->SetPull(gGpio, LibData->scl_gpio, 0);
+		gGpio->SetPull(gGpio, LibData.scl_gpio, 0);
 		NanoSecondDelay(5);
 		
-		gGpio->SetPull(gGpio, LibData->sda_gpio, 0);
+		gGpio->SetPull(gGpio, LibData.sda_gpio, 0);
 		NanoSecondDelay(5);
 		
-		//gpio_config(LibData->scl_gpio, GPIO_INPUT);
-    gGpio->Set(gGpio, LibData->scl_gpio, GPIO_INPUT);
+		//gpio_config(LibData.scl_gpio, GPIO_INPUT);
+    gGpio->Set(gGpio, LibData.scl_gpio, GPIO_INPUT);
 		NanoSecondDelay(5);
 		
-    gGpio->Get(gGpio, LibData->scl_gpio, &Val);
+    gGpio->Get(gGpio, LibData.scl_gpio, &Val);
 		if (!Val)
 			NanoSecondDelay(20);
 			
-    gGpio->Get(gGpio, LibData->scl_gpio, &Val);
+    gGpio->Get(gGpio, LibData.scl_gpio, &Val);
 		if (!Val)
 			MicroSecondDelay(10);
 			
-		gGpio->Get(gGpio, LibData->scl_gpio, &gpio_clk_status);
-		//gpio_config(LibData->sda_gpio, GPIO_INPUT);
-    gGpio->Set(gGpio, LibData->sda_gpio, GPIO_INPUT);
+		gGpio->Get(gGpio, LibData.scl_gpio, &gpio_clk_status);
+		//gpio_config(LibData.sda_gpio, GPIO_INPUT);
+    gGpio->Set(gGpio, LibData.sda_gpio, GPIO_INPUT);
 		NanoSecondDelay(5);
 	}
 	
-	if (LibData->set_mux_to_i2c)
-		LibData->set_mux_to_i2c(1);
+	if (LibData.set_mux_to_i2c)
+		LibData.set_mux_to_i2c(1);
 
 	NanoSecondDelay(10);
 
-	status = MmioRead32(LibData->i2c_base + I2C_STATUS);
+	status = MmioRead32(LibData.i2c_base + I2C_STATUS);
 	if (!(status & I2C_STATUS_BUS_ACTIVE)) {
-		DEBUG((EFI_D_ERROR, "Bus busy cleared after %d clock cycles, status %x, intf %x\n", i, status, MmioRead32(LibData->i2c_base + I2C_INTERFACE_SELECT)));
+		DEBUG((EFI_D_ERROR, "Bus busy cleared after %d clock cycles, status %x, intf %x\n", i, status, MmioRead32(LibData.i2c_base + I2C_INTERFACE_SELECT)));
 		return 0;
 	}
 
-  DEBUG((EFI_D_ERROR, "I2CDxe: Bus still busy, status %x, intf %x\n", status, MmioRead32(LibData->i2c_base + I2C_INTERFACE_SELECT)));
+  DEBUG((EFI_D_ERROR, "I2CDxe: Bus still busy, status %x, intf %x\n", status, MmioRead32(LibData.i2c_base + I2C_INTERFACE_SELECT)));
   return -1;
 }
 
@@ -277,7 +277,7 @@ I2CPollBusy()
 {
 	UINT32 retries = 0;
 	while (retries != 200) {
-		UINT32 status = MmioRead32(LibData->i2c_base + I2C_STATUS);
+		UINT32 status = MmioRead32(LibData.i2c_base + I2C_STATUS);
 
 		if (!(status & I2C_STATUS_BUS_ACTIVE)) {
 			if (retries){
@@ -302,8 +302,8 @@ I2CXfer (
 {
 	int ret, ret_wait;
 
-  gClock->ClkEnable(LibData->clk_nr);
-  gInterrupt->EnableInterruptSource(gInterrupt, LibData->irq_nr);
+  gClock->ClkEnable(LibData.clk_nr);
+  gInterrupt->EnableInterruptSource(gInterrupt, LibData.irq_nr);
 
   ret = I2CPollBusy();
 
@@ -358,8 +358,8 @@ I2CXfer (
 		I2cRecoverBusBusy();
 	}
 err:
-  gInterrupt->DisableInterruptSource(gInterrupt, LibData->irq_nr);
-  gClock->ClkDisable(LibData->clk_nr);
+  gInterrupt->DisableInterruptSource(gInterrupt, LibData.irq_nr);
+  gClock->ClkDisable(LibData.clk_nr);
 	
 	return ret;
 }
@@ -371,11 +371,6 @@ I2CWrite (
   UINTN count)
 {
 	EFI_STATUS Status = EFI_SUCCESS;
-
-	if (!LibData) {
-    DEBUG((EFI_D_ERROR, "I2CDxe: Write called before driver init!\n"));
-		return EFI_D_ERROR;
-	}
 
 	struct i2c_msg msg[] = {
 		{.addr = chip,	.flags = 0,		.len = count,	.buf = buf,}
@@ -403,11 +398,6 @@ I2CRead (
 {
 	EFI_STATUS Status = EFI_SUCCESS;
 
-	if (!LibData) {
-    DEBUG((EFI_D_ERROR, "I2CDxe: Read called before driver init!\n"));
-		return EFI_D_ERROR;
-	}
-
 	struct i2c_msg msgs[] = {
 		{.addr = chip,	.flags = 0,			.len = 1,		.buf = &reg,},
 		{.addr = chip,	.flags = I2C_M_RD,	.len = count,	.buf = buf, },
@@ -432,10 +422,9 @@ ExitBootServicesEvent (
   )
 {
   // Disable I2C
-  gInterrupt->DisableInterruptSource(gInterrupt, LibData->irq_nr);
-  gClock->ClkDisable(LibData->clk_nr);
-  LibData->set_mux_to_i2c(0);
-  LibData = NULL;
+  gInterrupt->DisableInterruptSource(gInterrupt, LibData.irq_nr);
+  gClock->ClkDisable(LibData.clk_nr);
+  LibData.set_mux_to_i2c(0);
 }
 
 /**
@@ -475,30 +464,30 @@ I2CDxeInitialize(
   ASSERT_EFI_ERROR (Status);
 
   // Get platform data
-  GetI2CData(LibData);
+  GetI2CData(&LibData);
 
-  gClock->ClkEnable(LibData->clk_nr);
+  gClock->ClkEnable(LibData.clk_nr);
   int i2c_clk 	= 19200000;
 	int target_clk 	= 100000;
 
-  if(LibData->i2c_clock) {
-    if (LibData->i2c_clock < 100000 || LibData->i2c_clock > 400000) {
+  if(LibData.i2c_clock) {
+    if (LibData.i2c_clock < 100000 || LibData.i2c_clock > 400000) {
       target_clk = 100000;
     } else 
     {
-      target_clk = LibData->i2c_clock;
+      target_clk = LibData.i2c_clock;
     }
   }
   int fs_div = ((i2c_clk / target_clk) / 2) - 3;
 	int hs_div = 3;
 	int clk_ctl = ((hs_div & 0x7) << 8) | (fs_div & 0xff);
   
-  MmioWrite32(LibData->i2c_base + I2C_CLK_CTL, clk_ctl);
+  MmioWrite32(LibData.i2c_base + I2C_CLK_CTL, clk_ctl);
   DEBUG((EFI_D_INFO | EFI_D_LOAD, "I2CDxe: clk_ctl %x, %d Hz\n", clk_ctl, i2c_clk / (2 * ((clk_ctl & 0xff) + 3))));
 
-  gClock->ClkDisable(LibData->clk_nr);
+  gClock->ClkDisable(LibData.clk_nr);
   // Install interrupt handler
-  Status = gInterrupt->RegisterInterruptSource (gInterrupt, LibData->irq_nr, I2CInterruptHandler);
+  Status = gInterrupt->RegisterInterruptSource (gInterrupt, LibData.irq_nr, I2CInterruptHandler);
   ASSERT_EFI_ERROR (Status);
 
   // Install the I2C Protocol onto a new handle
