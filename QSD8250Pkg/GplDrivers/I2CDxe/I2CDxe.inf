@@ -37,18 +37,17 @@
   QSD8250Pkg/QSD8250Pkg.dec
 
 [LibraryClasses]
-  # PcdLib
+  PcdLib
   UefiLib
   UefiDriverEntryPoint
-  # MemoryAllocationLib
-  # BaseMemoryLib
   IoLib
   ArmLib
   BaseLib
   DebugLib
   UefiBootServicesTableLib
   TimerLib
-  MsmI2CLib
+  MsmPcomLib
+  MsmPcomClientLib
 
 [Guids]
 
@@ -61,4 +60,6 @@
 [Pcd]
 
 [depex]
-  gHardwareInterruptProtocolGuid AND gEmbeddedGpioProtocolGuid
+  gHardwareInterruptProtocolGuid AND 
+  gEmbeddedGpioProtocolGuid AND
+  gEmbeddedClockProtocolGuid

@@ -29,3 +29,9 @@ enum {
 	I2C_INTERFACE_SELECT_SCL 			= 1U << 8,
 	I2C_INTERFACE_SELECT_SDA 			= 1U << 9,
 };
+
+// FIXME
+#define GPIO_I2C_CLK 95
+#define GPIO_I2C_DAT 96
+
+VOID SetI2CMux(int mux_to_i2c);
