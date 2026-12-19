@@ -55,11 +55,10 @@ EMBEDDED_CLOCK_PROTOCOL *gClock = NULL;
 // Notify func
 EFI_EVENT EfiExitBootServicesEvent      = (EFI_EVENT)NULL;
 
-// hardcoded for now (TODO: get from PCD)
-#define I2C_CLOCK_SPEED 400000
-#define I2C_INT INT_PWB_I2C
-#define SCL_GPIO GPIO_I2C_CLK
-#define SDA_GPIO GPIO_I2C_DAT
+#define I2C_CLOCK_SPEED FixedPcdGet32(PcdI2CClockSpeed)
+#define I2C_INT FixedPcdGet32(PcdI2CInterrupt)
+#define SCL_GPIO FixedPcdGet32(PcdI2CSclGpio)
+#define SDA_GPIO FixedPcdGet32(PcdI2CSdaGpio)
 
 static struct msm_i2c_dev Dev;
 static int timeout;

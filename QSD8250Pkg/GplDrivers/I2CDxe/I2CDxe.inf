@@ -57,7 +57,11 @@
   gEmbeddedGpioProtocolGuid ## CONSUMES
   gQSD8250I2CProtocolGuid   ## PRODUCES
 
-[Pcd]
+[FixedPcd]
+  gQSD8250TokenSpaceGuid.PcdI2CClockSpeed
+  gQSD8250TokenSpaceGuid.PcdI2CInterrupt
+  gQSD8250TokenSpaceGuid.PcdI2CSclGpio
+  gQSD8250TokenSpaceGuid.PcdI2CSdaGpio
 
 [depex]
   gHardwareInterruptProtocolGuid AND 

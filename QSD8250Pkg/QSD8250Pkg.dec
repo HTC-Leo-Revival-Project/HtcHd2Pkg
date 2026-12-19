@@ -71,6 +71,12 @@
   # USB
   gQSD8250TokenSpaceGuid.PcdMsmUsbInterrupt|58|UINT32|0x0000a415
 
+  # I2C
+  gQSD8250TokenSpaceGuid.PcdI2CClockSpeed|400000|UINT32|0x0000a416
+  gQSD8250TokenSpaceGuid.PcdI2CInterrupt|34|UINT32|0x0000a417
+  gQSD8250TokenSpaceGuid.PcdI2CSclGpio|95|UINT32|0x0000a418
+  gQSD8250TokenSpaceGuid.PcdI2CSdaGpio|96|UINT32|0x0000a419
+
 [PcdsFixedAtBuild]
   gQSD8250TokenSpaceGuid.PcdFirmwareVendor|L"HTC Leo Revival Project"|VOID*|0x30000052
   gQSD8250TokenSpaceGuid.PcdSystemProductName|L"HTC HD2"|VOID*|0x30000053
