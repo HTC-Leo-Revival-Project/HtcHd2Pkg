@@ -19,19 +19,8 @@ struct i2c_msg {
 	UINT8 *buf;	// pointer to msg data
 };
 
-struct msm_i2c_pdata {
-	int i2c_clock;
-	int clk_nr;
-	int irq_nr;
-	int scl_gpio;
-	int sda_gpio;
-	void (*set_mux_to_i2c)(int mux_to_i2c);
-	UINTN i2c_base;
-};
-
 struct msm_i2c_dev {
 	struct i2c_msg *msg;
-	struct msm_i2c_pdata *pdata;
 	int rem;
 	int pos;
 	int cnt;
