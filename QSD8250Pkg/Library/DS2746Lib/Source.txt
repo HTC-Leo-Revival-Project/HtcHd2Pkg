@@ -1,0 +1,2 @@
+Code from cLK:
+ * https://github.com/n0d3/lk/blob/BlackCLK_ex_2/dev/battery/ds2746.c

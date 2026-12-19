@@ -1,0 +1,1 @@
+VOID GetI2CData ( struct msm_i2c_pdata *i2c_data );

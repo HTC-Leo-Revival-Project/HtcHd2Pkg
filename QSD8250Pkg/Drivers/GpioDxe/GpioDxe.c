@@ -65,7 +65,7 @@ int gpio_config(unsigned n, unsigned flags)
 
 	if ((r = find_gpio(n, &b)) == 0) {
 		return EFI_INVALID_PARAMETER;
-    }
+  }
 
 	v = MmioRead32(r->oe);
 	if (flags & GPIO_OUTPUT) {
@@ -73,7 +73,7 @@ int gpio_config(unsigned n, unsigned flags)
 	} else {
 		MmioWrite32(r->oe, v & (~b));
 	}
-	
+
 	return EFI_SUCCESS;
 }
 
@@ -189,7 +189,9 @@ Set (
   IN  EMBEDDED_GPIO_MODE  Mode
   )
 {
-  return EFI_UNSUPPORTED;
+  gpio_config(Gpio, Mode);
+	
+	return EFI_SUCCESS;
 }
 
 /**

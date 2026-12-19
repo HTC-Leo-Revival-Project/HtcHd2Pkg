@@ -60,3 +60,9 @@ DEFINE USE_SCREEN_FOR_SERIAL_OUTPUT = 0
 
 [PcdsFixedAtBuild]
   gQSD8250TokenSpaceGuid.PcdSystemProductName|L"HTC HD2"
+
+[LibraryClasses.common]
+  DS2746Lib|QSD8250Pkg/Library/DS2746Lib/DS2746Lib.inf
+
+[Components.common]
+  Platforms/HtcHd2/GplDrivers/ChargingDxe/ChargingDxe.inf

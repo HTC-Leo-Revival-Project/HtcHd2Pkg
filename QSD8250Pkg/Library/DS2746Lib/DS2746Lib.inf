@@ -1,0 +1,33 @@
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = DS2746Lib
+  FILE_GUID                      = DD2746DD-108A-4989-9668-4901007083DA
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = DS2746Lib
+  CONSTRUCTOR                    = DS2746LibConstructor
+  
+[Sources.common]
+  DS2746Lib.c
+
+[Packages]
+  EmbeddedPkg/EmbeddedPkg.dec
+  ArmPkg/ArmPkg.dec
+  MdePkg/MdePkg.dec
+  QSD8250Pkg/QSD8250Pkg.dec
+  
+[LibraryClasses]
+  DebugLib
+  # BaseLib
+  # UefiLib
+  IoLib
+  ArmLib
+  TimerLib
+  UefiBootServicesTableLib
+
+[Protocols]
+  gQSD8250I2CProtocolGuid   ## CONSUMES
+
+[depex]
+  gQSD8250I2CProtocolGuid

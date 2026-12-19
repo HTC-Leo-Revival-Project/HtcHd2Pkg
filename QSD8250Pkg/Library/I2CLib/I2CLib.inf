@@ -1,0 +1,25 @@
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = MsmI2CLib
+  FILE_GUID                      = AABBCCDD-108A-4989-9668-4901007083DA
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = MsmI2CLib
+  
+[Sources.common]
+  I2CLib.c
+
+[Packages]
+  EmbeddedPkg/EmbeddedPkg.dec
+  ArmPkg/ArmPkg.dec
+  MdePkg/MdePkg.dec
+  QSD8250Pkg/QSD8250Pkg.dec
+  
+[LibraryClasses]
+  DebugLib
+  IoLib
+  ArmLib
+  TimerLib
+  MsmPcomLib
+  # MsmPcomClientLib

@@ -28,6 +28,7 @@
   UefiBootServicesTableLib
   UefiDriverEntryPoint
   UefiLib
+  ChargingLib
 
 [FixedPcd]
   gQSD8250TokenSpaceGuid.PcdMsmUsbInterrupt
