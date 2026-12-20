@@ -33,7 +33,6 @@
   ArmPlatformPkg/ArmPlatformPkg.dec
   MdePkg/MdePkg.dec
   MdeModulePkg/MdeModulePkg.dec
-  # EmbeddedPkg/EmbeddedPkg.dec
   QSD8250Pkg/QSD8250Pkg.dec
 
 [LibraryClasses]
@@ -47,6 +46,7 @@
   TimerLib
   DS2746Lib
   ChargingLib
+  UlpiLib
 
 [Guids]
 

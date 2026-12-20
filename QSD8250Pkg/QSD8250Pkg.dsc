@@ -45,6 +45,7 @@
   MsmPcomClientLib|QSD8250Pkg/Library/MsmPcomClientLib/MsmPcomClientLib.inf
   KeypadDeviceHelperLib|QSD8250Pkg/Library/KeypadDeviceHelperLib/KeypadDeviceHelperLib.inf
   KeypadDeviceImplLib|QSD8250Pkg/Library/KeypadDeviceImplLib/KeypadDeviceImplLib.inf
+  UlpiLib|QSD8250Pkg/Library/UlpiLib/UlpiLib.inf
   ChargingLib|Platforms/HtcHd2/GplDrivers/ChargingDxe/ChargingLib.inf
 
 [LibraryClasses.common.SEC]

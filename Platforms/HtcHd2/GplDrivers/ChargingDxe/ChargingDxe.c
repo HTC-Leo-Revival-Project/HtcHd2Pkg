@@ -28,6 +28,7 @@
 #include <Library/BaseMemoryLib.h>
 #include <Library/ChargingLib.h>
 #include <Library/DS2746Lib.h>
+#include <Library/UlpiLib.h>
 
 #include <Chipset/hsusb.h>
 
@@ -77,7 +78,7 @@ ChargeHandler (
 		if (IsUsbStateConnected()) { //AC ONLINE
 			if(ChargerState != CHG_AC) {
 				MmioWrite32(USB_USBCMD, 0x00080000);
-				// FIXME UlpiWrite(0x48, 0x04);
+				UlpiWrite(0x48, 0x04);
 				SetChargerState(CHG_AC);
 			}
 		} else {
